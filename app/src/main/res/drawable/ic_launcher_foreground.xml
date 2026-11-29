@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/ic_tepantor_emblem_1795960994289"
+        android:drawable="@drawable/ic_tepantor_logo"
         android:gravity="center" />
 </layer-list>
