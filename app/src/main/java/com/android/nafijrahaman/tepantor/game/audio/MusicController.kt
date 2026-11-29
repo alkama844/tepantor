@@ -13,46 +13,54 @@ import kotlin.math.sin
 
 /**
  * Manages smooth looping background music from assets/audio/background.mp3.
- * Uses MediaPlayer with gradual fade/ducking; if background.mp3 is not yet bundled in assets/audio/,
- * logs cleanly once and falls back to a calm synthesized D-pentatonic ambient pad without crashing.
+ * Uses MediaPlayer with synchronized lifecycle management and gradual fade/ducking;
+ * if background.mp3 is unavailable or fails native playback, releases cleanly and falls
+ * back to a calm synthesized D-pentatonic ambient pad without crashing or leaking players.
  */
 class MusicController(private val context: Context) {
 
+    private val lock = Any()
     private var mediaPlayer: MediaPlayer? = null
     private var fallbackTrack: AudioTrack? = null
     private var usingAssetFile: Boolean = false
 
     private var currentVolume: Float = 0f
+
+    @Volatile
     private var targetVolume: Float = 0f
+
+    @Volatile
     private var isPaused: Boolean = false
 
-    fun initialize(): Boolean {
-        val assetLoaded = tryPrepareAssetMediaPlayer()
+    fun initialize(): Boolean = synchronized(lock) {
+        val assetLoaded = tryPrepareAssetMediaPlayerLocked()
         if (!assetLoaded) {
-            Log.i(TAG, "Asset ${AudioAssetRegistry.BACKGROUND_MUSIC} not present; using gentle procedural ambient pad fallback.")
-            prepareFallbackDrone()
+            Log.i(TAG, "Asset ${AudioAssetRegistry.BACKGROUND_MUSIC} unavailable; using gentle procedural ambient pad fallback.")
+            prepareFallbackDroneLocked()
         }
-        return assetLoaded
+        assetLoaded
     }
 
     fun setTargetGain(gain: Float) {
         targetVolume = gain.coerceIn(0f, 1f)
     }
 
-    fun updateFade(dt: Float, foregroundWithFocus: Boolean) {
+    fun updateFade(dt: Float, foregroundWithFocus: Boolean) = synchronized(lock) {
         val desired = if (!foregroundWithFocus || isPaused) 0f else targetVolume
         val speed = if (desired > currentVolume) 0.9f else 1.6f
         currentVolume += (desired - currentVolume) * (dt * speed).coerceIn(0f, 1f)
         if (currentVolume < 0.002f && desired == 0f) currentVolume = 0f
 
-        applyVolume(currentVolume, foregroundWithFocus && !isPaused)
+        applyVolumeLocked(currentVolume, foregroundWithFocus && !isPaused)
     }
 
     fun pause() {
         isPaused = true
-        runCatching {
-            mediaPlayer?.let { if (it.isPlaying) it.pause() }
-            fallbackTrack?.let { if (it.playState == AudioTrack.PLAYSTATE_PLAYING) it.pause() }
+        synchronized(lock) {
+            runCatching {
+                mediaPlayer?.let { if (it.isPlaying) it.pause() }
+                fallbackTrack?.let { if (it.playState == AudioTrack.PLAYSTATE_PLAYING) it.pause() }
+            }
         }
     }
 
@@ -61,23 +69,46 @@ class MusicController(private val context: Context) {
     }
 
     fun release() {
-        pause()
-        runCatching {
-            mediaPlayer?.stop()
-            mediaPlayer?.release()
+        isPaused = true
+        synchronized(lock) {
+            runCatching {
+                mediaPlayer?.reset()
+                mediaPlayer?.release()
+            }
+            mediaPlayer = null
+            runCatching {
+                fallbackTrack?.pause()
+                fallbackTrack?.flush()
+                fallbackTrack?.release()
+            }
+            fallbackTrack = null
+            usingAssetFile = false
         }
-        mediaPlayer = null
-        runCatching {
-            fallbackTrack?.stop()
-            fallbackTrack?.release()
-        }
-        fallbackTrack = null
     }
 
-    private fun tryPrepareAssetMediaPlayer(): Boolean {
+    private fun tryPrepareAssetMediaPlayerLocked(): Boolean {
+        var createdMp: MediaPlayer? = null
         return runCatching {
             context.assets.openFd(AudioAssetRegistry.BACKGROUND_MUSIC).use { afd ->
                 val mp = MediaPlayer()
+                createdMp = mp
+                mp.setOnErrorListener { failed, what, extra ->
+                    Log.w(TAG, "Music MediaPlayer error ($what, $extra); switching safely to ambient pad fallback")
+                    synchronized(lock) {
+                        runCatching {
+                            failed.reset()
+                            failed.release()
+                        }
+                        if (mediaPlayer === failed) {
+                            mediaPlayer = null
+                            usingAssetFile = false
+                            if (fallbackTrack == null) {
+                                prepareFallbackDroneLocked()
+                            }
+                        }
+                    }
+                    true
+                }
                 val attrs = AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_GAME)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
@@ -91,10 +122,16 @@ class MusicController(private val context: Context) {
                 usingAssetFile = true
                 true
             }
-        }.getOrDefault(false)
+        }.getOrElse {
+            runCatching {
+                createdMp?.reset()
+                createdMp?.release()
+            }
+            false
+        }
     }
 
-    private fun prepareFallbackDrone() {
+    private fun prepareFallbackDroneLocked() {
         runCatching {
             val sampleRate = 22050
             val durationSec = 4
@@ -137,7 +174,7 @@ class MusicController(private val context: Context) {
         }
     }
 
-    private fun applyVolume(vol: Float, shouldPlay: Boolean) {
+    private fun applyVolumeLocked(vol: Float, shouldPlay: Boolean) {
         runCatching {
             if (usingAssetFile) {
                 val mp = mediaPlayer ?: return

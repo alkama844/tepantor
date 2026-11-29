@@ -16,3 +16,8 @@
 local.properties
 .env
 debug.keystore
+
+# Keep root apk/ folder tracked so GitHub Actions can publish signed APKs
+!apk/
+!apk/*.apk
+

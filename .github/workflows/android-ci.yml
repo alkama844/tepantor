@@ -1,29 +1,36 @@
-name: Android Auto Build & Signed APK
+name: Android Auto Build & Publish Signed APK
 
 on:
   push:
     branches: [ main, master ]
     tags: [ 'v*' ]
+    paths-ignore:
+      - 'apk/**'
   pull_request:
     branches: [ main, master ]
+    paths-ignore:
+      - 'apk/**'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build-and-sign:
-    name: Test & Build Signed APK
+  build-sign-and-publish:
+    name: Test, Build & Publish Signed APK
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -72,6 +79,7 @@ jobs:
             echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
             echo "STORE_PASSWORD=$SECRET_STORE_PASSWORD" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$SECRET_KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "SIGNING_TYPE=Production Upload Keystore (GitHub Secrets)" >> "$GITHUB_ENV"
           else
             echo "No release signing secrets configured; deriving deterministic 'upload' keystore from debug.keystore so the Release APK is consistently signed and directly installable."
             keytool -importkeystore \
@@ -97,6 +105,7 @@ jobs:
             echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
             echo "STORE_PASSWORD=android" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=android" >> "$GITHUB_ENV"
+            echo "SIGNING_TYPE=Project Keystore (derived from debug.keystore.base64)" >> "$GITHUB_ENV"
           fi
 
       - name: Run Unit & Robolectric Tests
@@ -105,7 +114,7 @@ jobs:
       - name: Build Signed Release APK, Release AAB & Debug APK
         run: gradle :app:assembleRelease :app:bundleRelease :app:assembleDebug --stacktrace
 
-      - name: Verify Signed Release APK
+      - name: Verify Signed Release APK and Copy to Root apk/ Folder
         run: |
           RELEASE_APK="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' | head -n 1)"
           if [ -z "$RELEASE_APK" ]; then
@@ -113,16 +122,40 @@ jobs:
             ls -la app/build/outputs/apk/release/ || true
             exit 1
           fi
+
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           APKSIGNER="$(find "$SDK_ROOT/build-tools" -maxdepth 2 \( -type f -o -type l \) -name apksigner | sort -V | tail -n 1)"
           echo "Verifying APK signature with $APKSIGNER on $RELEASE_APK"
           "$APKSIGNER" verify --print-certs "$RELEASE_APK"
+
+          mkdir -p apk
           cp "$RELEASE_APK" app/build/outputs/apk/release/tepantor-signed-release.apk
-          ls -lh app/build/outputs/apk/release/tepantor-signed-release.apk
+          cp "$RELEASE_APK" apk/tepantor-signed-release.apk
+
+          APK_SIZE="$(du -h apk/tepantor-signed-release.apk | cut -f1)"
+          APK_SHA256="$(sha256sum apk/tepantor-signed-release.apk | awk '{print $1}')"
+          echo "APK_SIZE=$APK_SIZE" >> "$GITHUB_ENV"
+          echo "APK_SHA256=$APK_SHA256" >> "$GITHUB_ENV"
+          ls -lh apk/tepantor-signed-release.apk
 
       - name: Clean up temporary release keystore
         if: always()
         run: rm -f "${{ github.workspace }}/my-upload-key.jks"
+
+      - name: Push Signed APK to Root apk/ Folder on GitHub
+        if: github.event_name != 'pull_request' && github.ref_type == 'branch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -f apk/tepantor-signed-release.apk
+          if git diff --cached --quiet; then
+            echo "No changes to apk/tepantor-signed-release.apk; skipping commit."
+          else
+            git commit -m "chore: publish signed release APK [skip ci]"
+            git pull --rebase origin "${{ github.ref_name }}"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
 
       - name: Upload Unit Test Report
         if: always()
@@ -133,52 +166,72 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Upload Signed Release APK
+      - name: Upload Signed Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: tepantor-signed-release-apk
-          path: app/build/outputs/apk/release/tepantor-signed-release.apk
+          path: apk/tepantor-signed-release.apk
           retention-days: 30
 
-      - name: Upload Signed Release AAB
+      - name: Upload Signed Release AAB Artifact
         uses: actions/upload-artifact@v4
         with:
           name: tepantor-signed-release-aab
           path: app/build/outputs/bundle/release/*.aab
           retention-days: 30
 
-      - name: Upload Debug APK
+      - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: tepantor-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 30
 
-  publish-release:
-    name: Publish GitHub Release
-    needs: build-and-sign
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
-    steps:
-      - name: Download Signed Release APK
-        uses: actions/download-artifact@v4
-        with:
-          name: tepantor-signed-release-apk
-          path: release-files
-
-      - name: Download Signed Release AAB
-        uses: actions/download-artifact@v4
-        with:
-          name: tepantor-signed-release-aab
-          path: release-files
-
-      - name: Publish GitHub Release
+      - name: Publish Signed APK to GitHub Release (Latest / Tag)
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
+          name: ${{ github.ref_type == 'tag' && format('TEPANTORER MATH {0}', github.ref_name) || 'TEPANTORER MATH — Latest Signed Build' }}
           generate_release_notes: true
+          make_latest: true
           files: |
-            release-files/*.apk
-            release-files/*.aab
+            apk/tepantor-signed-release.apk
+            app/build/outputs/bundle/release/*.aab
+
+      - name: Print Signed APK Download Links
+        if: success()
+        run: |
+          RELEASE_TAG="${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}"
+          RELEASE_DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/${RELEASE_TAG}/tepantor-signed-release.apk"
+          RAW_APK_URL="https://github.com/${{ github.repository }}/raw/${{ github.ref_name }}/apk/tepantor-signed-release.apk"
+          APK_FOLDER_URL="https://github.com/${{ github.repository }}/tree/${{ github.ref_name }}/apk"
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+          {
+            echo "## Signed APK Ready for Download"
+            echo ""
+            if [ "${{ github.event_name }}" != "pull_request" ]; then
+              echo "- **Direct Download (GitHub Release):** [tepantor-signed-release.apk](${RELEASE_DOWNLOAD_URL})"
+              if [ "${{ github.ref_type }}" = "branch" ]; then
+                echo "- **Direct Download (Repo \`apk/\` Folder):** [apk/tepantor-signed-release.apk](${RAW_APK_URL})"
+                echo "- **Browse \`apk/\` Folder:** [${APK_FOLDER_URL}](${APK_FOLDER_URL})"
+              fi
+            fi
+            echo "- **Workflow Artifacts:** [Download from Actions Run #${{ github.run_number }}](${RUN_URL})"
+            echo ""
+            echo "| Property | Value |"
+            echo "| --- | --- |"
+            echo "| File | \`apk/tepantor-signed-release.apk\` |"
+            echo "| Size | \`${APK_SIZE}\` |"
+            echo "| Signing | ${SIGNING_TYPE} |"
+            echo "| Verified | \`apksigner verify\` passed |"
+            echo "| SHA-256 | \`${APK_SHA256}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "============================================================"
+          echo "SIGNED APK DOWNLOAD LINKS:"
+          echo "  Release Direct Download : ${RELEASE_DOWNLOAD_URL}"
+          echo "  Repo apk/ Raw Download  : ${RAW_APK_URL}"
+          echo "  Workflow Artifacts      : ${RUN_URL}"
+          echo "============================================================"

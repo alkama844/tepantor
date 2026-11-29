@@ -564,4 +564,36 @@ class GameEnginePhysicsAndGameplayTest {
         assertFalse("Wolves must pause during storm", stormMix.wolvesAllowed)
         assertEquals(0f, stormMix.birdsWeight, 0.001f)
     }
+
+    @Test
+    fun `wav header inspector detects 24-bit extensible birds wav and standard 16-bit ambient wavs`() {
+        val assetDir = java.io.File("src/main/assets/audio").takeIf { it.exists() }
+            ?: java.io.File("app/src/main/assets/audio")
+        assertTrue("Expected audio assets directory to exist", assetDir.exists())
+
+        val birdsInfo = java.io.File(assetDir, "birds-in-the-jungle.wav").inputStream().use {
+            com.android.nafijrahaman.tepantor.game.audio.AmbientAudioController.parseWavHeader(it)
+        }
+        assertNotNull("birds-in-the-jungle.wav header must parse", birdsInfo)
+        assertFalse(
+            "24-bit WAVE_FORMAT_EXTENSIBLE must bypass native MediaPlayer to avoid error (1, -2147483648)",
+            birdsInfo!!.isMediaPlayerSafePcm16
+        )
+        assertTrue("birds-in-the-jungle.wav must be stream-decodable by AudioTrack", birdsInfo.isStreamDecodable)
+
+        val pcm16Files = listOf(
+            "evil-storm.wav",
+            "night-forest-with--insects.wav",
+            "wind-blowing-ambience.wav",
+            "wolves-at-scary-forest.wav"
+        )
+        for (name in pcm16Files) {
+            val info = java.io.File(assetDir, name).inputStream().use {
+                com.android.nafijrahaman.tepantor.game.audio.AmbientAudioController.parseWavHeader(it)
+            }
+            assertNotNull("$name header must parse", info)
+            assertTrue("$name should be standard 16-bit PCM safe for MediaPlayer", info!!.isMediaPlayerSafePcm16)
+        }
+    }
 }
+
