@@ -1,0 +1,1021 @@
+# MASTER GAME POLISH & AUDIO INTEGRATION PROMPT
+# TEPANTORER MATH — তেপান্তরের মাঠ
+## Existing Native Android Game — Quality Upgrade
+
+You are working on the EXISTING TEPANTORER MATH Android game project.
+
+Your task is to significantly improve the game's visual quality, gameplay feel, touch responsiveness, environmental atmosphere, wildlife, animation, and audio experience.
+
+This is an improvement and refinement task, NOT a request to create a new project.
+
+The current game has a basic playable environment, but it looks unfinished, feels too fast, has delayed touch responses, contains unnecessary AI-generated interface text, and lacks immersive environmental audio.
+
+Transform it into a polished, relaxing, cinematic 2D adventure runner inspired by the calm atmosphere and smooth gameplay feel of Alto's Odyssey, while maintaining an original visual identity.
+
+Do not copy Alto's artwork, characters, environments, assets, or distinctive designs.
+
+---
+
+# 1. STRICT PROJECT PRESERVATION
+
+Before changing anything:
+
+1. Inspect the entire existing project.
+2. Identify the current Android architecture.
+3. Inspect the actual game renderer and game loop.
+4. Inspect player physics and movement.
+5. Inspect the touch input implementation.
+6. Inspect the existing UI and HUD.
+7. Locate all existing audio and image assets.
+8. Inspect the existing audio playback implementation, if present.
+9. Identify existing working features and regressions.
+
+Preserve the current working project.
+
+Do not:
+- Create a separate replacement project.
+- Change the Android application ID.
+- Change the package namespace.
+- Replace the existing native Android architecture.
+- Remove existing working gameplay features.
+- Rewrite the entire game without a technical reason.
+- Replace real gameplay with static visual mockups.
+- Add unnecessary dependencies.
+- introduce a WebView or web-based game implementation.
+
+Official project identity:
+
+- Bengali name: তেপান্তরের মাঠ
+- English name: TEPANTORER MATH
+- Application ID: com.android.nafijrahaman.tepantor
+- Language: Kotlin
+- Orientation: Landscape
+- Minimum Android: API 21
+- Existing native game-rendering architecture must be preserved.
+
+Make focused changes and verify them.
+
+---
+
+# 2. VISUAL REDESIGN — CLEAN, PREMIUM, ATMOSPHERIC
+
+The current environment looks too basic and unfinished.
+
+Improve the entire visual presentation.
+
+## Remove unnecessary text
+
+Remove unnecessary labels, decorative status messages, fake system information, and promotional-looking text.
+
+Examples of text that should NOT appear permanently in the game:
+
+- Offline Ready
+- Golden Runes
+- Golden Run
+- AI-generated descriptions
+- Artificial gameplay slogans
+- Unnecessary status badges
+- Excessive control instructions
+- Decorative technical labels
+- Repeated explanatory text
+
+Do not replace these with other unnecessary text.
+
+The game should communicate through its environment and gameplay rather than excessive labels.
+
+## Minimal HUD
+
+Keep only essential gameplay information:
+
+- Score.
+- Distance.
+- Pause button.
+
+Optional information should appear only when necessary, such as a mission objective or a temporary ability indicator.
+
+HUD requirements:
+- Small and elegant.
+- Semi-transparent.
+- Clean typography.
+- Consistent spacing.
+- Subtle background blur or translucent surfaces where supported.
+- No oversized panels.
+- No unnecessary borders or badges.
+- No distracting animations.
+
+Hide gameplay instructions after the initial tutorial. Provide a separate controls/help screen accessible from settings.
+
+## Environment improvement
+
+Significantly enhance the Golden Dunes environment.
+
+Add:
+- Multiple layers of distant mountains.
+- Detailed desert silhouettes.
+- Natural dune variations.
+- More convincing terrain contours.
+- Ancient structures with environmental depth.
+- Foreground vegetation.
+- Small rocks and natural details.
+- Atmospheric haze.
+- Better sunset and sunrise lighting.
+- Realistic shadows where practical.
+- Subtle glowing particles.
+- More natural sky gradients.
+- Improved environmental depth.
+
+Use multiple parallax layers with different movement speeds.
+
+The foreground, player, middle ground, and distant background must feel spatially separated.
+
+Avoid repetitive scenery and excessive visual noise.
+
+## Lighting
+
+Implement smoother lighting transitions.
+
+Support:
+- Sunrise.
+- Daylight.
+- Sunset.
+- Night.
+
+Use warm sunlight during sunset, natural daylight, and restrained cool lighting at night.
+
+Avoid excessive bloom and overexposed glowing objects.
+
+The overall presentation should feel peaceful, cinematic, and visually balanced.
+
+---
+
+# 3. CHARACTER REDESIGN
+
+The current character looks too primitive.
+
+Improve the player character significantly.
+
+Create an original, recognizable character with:
+- Better body proportions.
+- Clear head, torso, arms and legs.
+- Natural silhouette.
+- Proper running posture.
+- Better limb movement.
+- Consistent character proportions.
+- More detailed animation.
+- Smooth movement transitions.
+
+Required animation states:
+
+1. Idle.
+2. Running.
+3. Jumping.
+4. Falling.
+5. Landing.
+6. Sliding.
+7. Gliding.
+8. Frontflip.
+9. Backflip.
+10. Boosting.
+
+Animations must respond to real gameplay state.
+
+Avoid a character that simply slides across the screen while its legs remain static.
+
+Character animation should feel smooth and natural.
+
+Use original or properly licensed sprites. If the project uses programmatic drawing, improve the existing drawing system rather than inserting an unrelated character asset.
+
+---
+
+# 4. GAMEPLAY SPEED — MAKE IT RELAXED
+
+The current game is too fast.
+
+Change the default gameplay feel to a relaxed, atmospheric adventure.
+
+## Movement requirements
+
+- Reduce the initial forward movement speed substantially.
+- Use gradual acceleration.
+- Avoid sudden speed increases.
+- Make the initial experience calm and approachable.
+- Keep jumping smooth and predictable.
+- Improve landing timing.
+- Avoid unnecessarily aggressive obstacle frequency.
+- Provide more space between obstacles.
+- Make the world feel like a journey rather than a speed test.
+
+Use configurable movement parameters rather than scattered hardcoded values.
+
+Create a central configuration for:
+- Base movement speed.
+- Maximum movement speed.
+- Acceleration.
+- Deceleration.
+- Jump impulse.
+- Gravity.
+- Air control.
+- Glide strength.
+- Landing tolerance.
+- Difficulty progression.
+
+Suggested initial design direction:
+
+- Start at approximately 65–75% of the current base speed.
+- Use gradual acceleration.
+- Keep the initial maximum speed conservative.
+- Increase difficulty slowly through progression.
+- Do not force maximum speed immediately.
+
+These are starting tuning values, not arbitrary values to apply blindly. Inspect the existing physics and tune them through actual gameplay testing.
+
+The game should remain engaging without feeling stressful.
+
+## Jumping
+
+Jumping must feel responsive and natural.
+
+Implement:
+- Immediate jump initiation.
+- Smooth vertical movement.
+- Consistent gravity.
+- Reliable landing detection.
+- Controlled jump height.
+- Optional jump buffering.
+- Optional coyote time for forgiving controls.
+
+Do not introduce artificial waiting periods before jumping.
+
+---
+
+# 5. CRITICAL: FIX TOUCH INPUT LATENCY
+
+This is one of the highest-priority bugs.
+
+Currently, tapping the screen sometimes triggers an action only after several seconds.
+
+This makes the game feel broken.
+
+Find and fix the actual cause.
+
+## Investigate
+
+Inspect:
+- Android MotionEvent handling.
+- Touch listener implementation.
+- GLSurfaceView input handling.
+- UI-to-game communication.
+- Main-thread synchronization.
+- Rendering-thread synchronization.
+- Game-state locking.
+- Input queues.
+- Frame timing.
+- Blocking operations.
+- Excessive garbage collection.
+- Game-loop stalls.
+- Any polling-based input delay.
+
+Do not simply add more touch polling.
+
+## Required input architecture
+
+Use a responsive event-driven input system.
+
+When a touch event occurs:
+
+1. Capture the event immediately.
+2. Translate it into a lightweight gameplay input event.
+3. Transfer it safely to the game engine.
+4. Process it at the earliest appropriate simulation update.
+5. Render the updated state without unnecessary delay.
+
+Do not block the Android UI thread.
+
+Do not perform expensive operations inside touch callbacks.
+
+Avoid unnecessary synchronized locks that block input or rendering.
+
+Handle:
+- ACTION_DOWN.
+- ACTION_MOVE.
+- ACTION_UP.
+- ACTION_CANCEL.
+- Interrupted gestures.
+- Multiple touch events.
+- Game pause.
+- Game over.
+- Screen transitions.
+
+Use proper input event queuing if the existing architecture requires cross-thread communication.
+
+## Acceptance criteria
+
+- Jump begins on the first valid tap.
+- No multi-second input delay.
+- No missed taps under normal gameplay.
+- Holding and releasing work correctly.
+- Input remains responsive during particle effects and environmental changes.
+- Input remains responsive at different frame rates.
+
+Measure actual input-to-game-response latency where practical.
+
+Do not claim this is fixed without testing.
+
+---
+
+# 6. WILDLIFE AND ENVIRONMENTAL LIFE
+
+The world should feel alive.
+
+Add natural wildlife without overcrowding the scene.
+
+## Birds
+
+Implement:
+- Small distant birds flying across the sky.
+- Occasional groups of birds.
+- Different flight paths.
+- Natural wing-flapping animation.
+- Birds flying away when appropriate.
+- Occasional birds perched on trees or ruins where the environment supports them.
+
+Birds should be mostly decorative environmental entities.
+
+Do not create repetitive bird patterns.
+
+Use randomized but controlled spawn intervals and movement paths.
+
+## Foxes
+
+Add rare fox appearances in suitable environments.
+
+Examples:
+- A fox standing near distant vegetation.
+- A fox briefly crossing the background.
+- A fox disappearing into bushes.
+- A fox appearing near the forest edge.
+
+Keep foxes relatively rare.
+
+Do not force a fox to appear in every gameplay session.
+
+## Owls
+
+Add nighttime owl appearances.
+
+Examples:
+- Owl silhouettes perched on branches.
+- An owl flying across the moonlit background.
+- Occasional owl calls.
+
+Use natural behavior and suitable nighttime conditions.
+
+## Wildlife performance
+
+Wildlife must:
+- Use lightweight rendering.
+- Be pooled or reused where practical.
+- Avoid unbounded object creation.
+- Avoid unnecessary collision calculations.
+- Never interfere with player controls.
+- Be visually consistent with the current world.
+
+Do not make decorative wildlife cause frame drops.
+
+---
+
+# 7. OFFICIAL AUDIO ASSETS
+
+The following six audio files are already available to the project.
+
+Use these exact filenames.
+
+Do not rename, delete, overwrite, or replace them.
+
+## Existing audio library
+
+```text
+background.mp3
+evil-storm.wav
+birds-in-the-jungle.wav
+night-forest-with--insects.wav
+wind-blowing-ambience.wav
+wolves-at-scary-forest.wav
+```
+
+First, locate these files in the existing project.
+
+Possible locations may include:
+
+```text
+app/src/main/res/raw/
+```
+
+or:
+
+```text
+app/src/main/assets/audio/
+```
+
+Inspect the actual project before deciding where they should be stored.
+
+If the files already exist in a working location, preserve that location unless a migration is technically necessary.
+
+Do not create fake replacement audio files.
+
+Do not reference filenames that do not exist.
+
+If an asset is missing, report it clearly and continue implementing the available assets.
+
+## Audio role mapping
+
+### A. background.mp3
+
+Role: Main background music.
+
+Use for:
+- Main menu atmosphere.
+- Calm gameplay music.
+- Suitable world background music.
+
+Requirements:
+- Smooth looping.
+- No audible gap between loops where the source permits seamless looping.
+- Gentle volume.
+- No sudden volume spikes.
+- Respect the music volume setting.
+- Pause or fade appropriately when leaving gameplay.
+
+Do not restart the track every time the game renderer updates.
+
+### B. wind-blowing-ambience.wav
+
+Role: Outdoor wind ambience.
+
+Use for:
+- Desert environment.
+- Open landscapes.
+- Dunes.
+- Elevated mountain areas.
+- Windy environmental sequences.
+
+Requirements:
+- Loop smoothly where possible.
+- Play at a subtle volume.
+- Adjust volume based on weather and environmental intensity.
+- Avoid playing at maximum volume continuously.
+- Use smooth fade-in and fade-out.
+
+### C. birds-in-the-jungle.wav
+
+Role: Daytime bird and jungle ambience.
+
+Use for:
+- Enchanted Wilds.
+- Forest environments.
+- Vegetated areas.
+- Appropriate daytime wildlife ambience.
+
+Do not play loud jungle ambience continuously in the middle of an empty desert.
+
+For Golden Dunes, use occasional distant bird calls only if they fit the environment. Avoid making the desert sound like a dense tropical jungle.
+
+If this file contains a long ambience recording, avoid restarting it frequently.
+
+### D. night-forest-with--insects.wav
+
+Role: Nighttime forest ambience.
+
+Use for:
+- Nighttime forest environments.
+- Enchanted Wilds at night.
+- Suitable quiet outdoor locations.
+
+Requirements:
+- Low, atmospheric volume.
+- Smooth looping.
+- Appropriate day/night conditions.
+- No sudden playback restarts.
+
+Do not use it as the default daytime desert ambience.
+
+### E. evil-storm.wav
+
+Role: Storm and thunder atmosphere.
+
+Use for:
+- Storm weather events.
+- Dramatic environmental sequences.
+- Heavy rain or approaching storms.
+- Appropriate story moments.
+
+Requirements:
+- Trigger only when a storm event is active.
+- Use restrained volume.
+- Support smooth fading.
+- Avoid playing continuously.
+- Avoid repeated thunder strikes at very short intervals.
+- Do not trigger random storms constantly.
+
+The storm should feel distant and cinematic rather than frightening or excessively loud.
+
+### F. wolves-at-scary-forest.wav
+
+Role: Rare distant wildlife atmosphere.
+
+Use cautiously for:
+- Mysterious forest environments.
+- Nighttime wilderness.
+- Appropriate story sequences.
+
+Requirements:
+- Only play in suitable locations and environmental conditions.
+- Use low volume and distance-aware presentation where practical.
+- Trigger occasionally, not continuously.
+- Avoid repetitive playback.
+- Avoid sudden loud wolf sounds.
+- Do not imply a wolf attack unless actual gameplay supports that event.
+
+Do not use wolf sounds in the normal Golden Dunes daytime environment.
+
+If the recording sounds too frightening or does not fit the game's peaceful atmosphere, keep it restricted to a special mysterious nighttime environment or disable it by default.
+
+---
+
+# 8. BUILD A PROPER AUDIO MANAGER
+
+Do not implement audio playback directly inside rendering or gameplay update methods.
+
+Create or improve a centralized audio system.
+
+Suggested architecture:
+
+```text
+game/
+  audio/
+    AudioManager.kt
+    MusicController.kt
+    AmbientAudioController.kt
+    SoundEffectController.kt
+    AudioSettings.kt
+    AudioEnvironment.kt
+```
+
+Adapt the names to the existing project structure.
+
+The audio system must separate:
+
+1. Background music.
+2. Environmental ambience.
+3. Wildlife sounds.
+4. Weather sounds.
+5. Gameplay sound effects.
+6. UI sound effects.
+
+## Independent volume controls
+
+Provide independent settings for:
+
+- Music volume.
+- Ambience volume.
+- Wildlife volume.
+- Weather volume.
+- Sound effects volume.
+- Master volume.
+
+Persist the settings locally.
+
+Provide a mute option.
+
+Do not assume that reducing music volume should also reduce wildlife sounds.
+
+## Audio playback rules
+
+- Never create a new audio player every frame.
+- Never load large audio files inside the game loop.
+- Preload appropriate frequently used effects.
+- Release audio resources correctly.
+- Avoid duplicate playback.
+- Prevent overlapping copies of the same long ambience recording.
+- Handle app pause and resume.
+- Handle audio focus where appropriate.
+- Handle audio interruption.
+- Handle game restart.
+- Handle transitions between menu and gameplay.
+- Handle world changes.
+- Keep all playback offline.
+
+Use a playback solution compatible with Android API 21.
+
+Choose the most appropriate native Android audio API for the existing project. For example, use a suitable music playback controller and a lightweight sound-effect pool where appropriate. Do not introduce unnecessary audio dependencies.
+
+## Crossfading
+
+Implement smooth crossfades when:
+- Changing from menu music to gameplay music.
+- Entering a nighttime environment.
+- Entering a forest.
+- A storm begins.
+- Leaving a special environmental sequence.
+
+Do not abruptly stop one ambience and immediately start another at full volume.
+
+Where the existing audio system or asset format makes crossfading impractical, use a clean fade-out/fade-in sequence.
+
+---
+
+# 9. CONTEXT-AWARE AUDIO SYSTEM
+
+Build an environmental audio state system.
+
+Possible states:
+
+```text
+MENU
+DESERT_DAY
+DESERT_SUNSET
+DESERT_NIGHT
+FOREST_DAY
+FOREST_NIGHT
+WINDY
+STORM
+MYSTERIOUS_FOREST
+PAUSED
+```
+
+These are logical audio states, not text that should appear on the screen.
+
+The game engine should communicate the current environment to the audio manager.
+
+Example behavior:
+
+| Environment | Music | Ambience | Special sounds |
+|---|---|---|---|
+| Main menu | background.mp3 | Optional subtle wind | None |
+| Desert daytime | background.mp3 | wind | Occasional distant birds |
+| Desert sunset | background.mp3 | Soft wind | Rare bird calls |
+| Desert night | background.mp3 | Soft wind | Subtle nighttime atmosphere |
+| Forest daytime | background.mp3 | Birds | Occasional wildlife |
+| Forest nighttime | background.mp3 | Night insects | Occasional owl/wolf if suitable |
+| Storm | Faded or adjusted music | Wind | evil-storm.wav |
+| Pause | Reduced or paused music | Fade or mute ambience | UI sounds only |
+
+Important:
+- This is an initial audio mapping.
+- Adjust it after inspecting the actual recordings.
+- Do not use an audio file in an environment where its recording obviously does not fit.
+- Do not play all six files simultaneously.
+- Use random intervals with sensible minimum and maximum gaps for one-shot wildlife events.
+- Prevent overlapping duplicate sound events.
+- Give the player control over every audio category.
+
+---
+
+# 10. WEATHER AND ENVIRONMENTAL EFFECTS
+
+Improve the environmental atmosphere.
+
+Add:
+- Gentle wind effects.
+- Sand particles.
+- Moving clouds.
+- Distant lightning.
+- Rain when appropriate.
+- Atmospheric fog.
+- Subtle changes in lighting.
+- Tree and vegetation movement.
+- Environmental transitions.
+
+Storms should have a gradual buildup:
+
+1. Wind becomes stronger.
+2. Sky darkens.
+3. Clouds become more dramatic.
+4. Rain begins if supported by the environment.
+5. Distant thunder is heard.
+6. Lightning may briefly illuminate the environment.
+7. Storm fades naturally.
+
+Do not flash the entire screen continuously.
+
+Do not let weather effects reduce visibility so much that gameplay becomes unfair.
+
+Audio and visual weather states must remain synchronized.
+
+---
+
+# 11. CAMERA AND GAME FEEL
+
+Improve the camera system.
+
+Requirements:
+- Smooth player tracking.
+- Gentle camera easing.
+- Controlled vertical movement.
+- No unnecessary camera shaking.
+- No abrupt camera jumps.
+- Appropriate camera framing during jumps and gliding.
+- Maintain visibility of upcoming terrain.
+
+The player should remain comfortably visible without making the environment feel static.
+
+Avoid excessive screen shake.
+
+---
+
+# 12. GAMEPLAY DIFFICULTY AND PACING
+
+The game should feel relaxed and rewarding.
+
+Implement:
+- Slower initial speed.
+- Gradual acceleration.
+- Longer safe distances between obstacles.
+- Predictable terrain.
+- More generous early-game timing.
+- Gradual difficulty progression.
+- Optional challenging sections later in progression.
+
+Avoid making every section a high-speed obstacle course.
+
+Allow the player to enjoy the scenery.
+
+---
+
+# 13. RESPONSIVE HUD AND MENUS
+
+Remove unnecessary AI-generated text and artificial interface labels.
+
+Keep the HUD minimal:
+
+- Score.
+- Distance.
+- Pause.
+
+Use subtle typography and translucent surfaces.
+
+Main menu:
+- TEPANTORER MATH title.
+- Play.
+- Story.
+- Settings.
+
+Settings must include:
+- Music volume.
+- Ambience volume.
+- Wildlife volume.
+- Weather volume.
+- Sound effects volume.
+- Master volume.
+- Mute.
+- Graphics quality.
+- Control preferences.
+
+Avoid adding unnecessary labels such as "Offline Ready", "Golden Runes", or artificial status descriptions.
+
+Use proper visual hierarchy.
+
+---
+
+# 14. PERFORMANCE AND ANDROID COMPATIBILITY
+
+Preserve the existing native Android architecture.
+
+Requirements:
+- Kotlin.
+- Existing OpenGL ES renderer.
+- Existing native game surface.
+- Existing Android package.
+- Landscape orientation.
+- minSdk 21.
+- Existing offline-first functionality.
+
+Performance:
+- Target 60 FPS on capable devices.
+- Provide adaptive rendering quality.
+- Aim for a practical 30 FPS on constrained devices.
+- Avoid blocking the rendering thread.
+- Avoid audio decoding during rendering.
+- Avoid unnecessary memory allocation.
+- Reuse environmental entities.
+- Reuse particles.
+- Avoid excessive sound-player creation.
+- Properly release resources.
+- Handle lifecycle transitions.
+
+Test on older Android versions where possible.
+
+Do not raise minSdk without a clear technical justification.
+
+---
+
+# 15. IMPLEMENTATION ORDER
+
+Implement in this order.
+
+## Phase 1 — Audit and baseline
+
+- Inspect existing project.
+- Identify current problems.
+- Locate six audio assets.
+- Verify audio formats and durations.
+- Inspect touch input.
+- Inspect physics.
+- Inspect game-loop performance.
+- Record existing working features.
+- Identify potential regressions.
+
+Do not make broad changes before understanding the existing code.
+
+## Phase 2 — Critical gameplay fixes
+
+- Fix touch latency.
+- Fix missed touch events.
+- Reduce initial speed.
+- Improve acceleration.
+- Improve jump response.
+- Improve landing behavior.
+- Improve camera movement.
+
+Build and test before proceeding.
+
+## Phase 3 — Visual polish
+
+- Remove unnecessary UI text.
+- Redesign the HUD.
+- Improve the player character.
+- Improve character animation.
+- Improve landscape depth.
+- Improve parallax.
+- Improve lighting.
+- Improve environmental transitions.
+
+## Phase 4 — Audio implementation
+
+- Create or improve AudioManager.
+- Integrate background.mp3.
+- Integrate wind-blowing-ambience.wav.
+- Integrate birds-in-the-jungle.wav.
+- Integrate night-forest-with--insects.wav.
+- Integrate evil-storm.wav.
+- Integrate wolves-at-scary-forest.wav.
+- Implement independent volume controls.
+- Implement context-aware audio.
+- Implement audio lifecycle management.
+- Verify smooth looping and transitions.
+
+## Phase 5 — Wildlife and weather
+
+- Add birds.
+- Add rare fox appearances.
+- Add nighttime owls where appropriate.
+- Add environmental weather effects.
+- Synchronize weather audio and visuals.
+- Prevent wildlife from affecting performance.
+
+## Phase 6 — Regression testing
+
+Verify:
+- Touch response.
+- Movement speed.
+- Jumping.
+- Landing.
+- Character animation.
+- HUD.
+- Audio playback.
+- Audio settings.
+- Background music looping.
+- Weather transitions.
+- Wildlife behavior.
+- Pause/resume.
+- App backgrounding.
+- App restart.
+- Offline operation.
+- Older Android compatibility.
+
+Fix regressions before reporting completion.
+
+---
+
+# 16. ACCEPTANCE CRITERIA
+
+The update is not complete unless these conditions are satisfied.
+
+### Gameplay
+- Movement feels relaxed.
+- Initial speed is reduced.
+- Acceleration is smooth.
+- Jumping responds immediately.
+- No multi-second touch delay.
+- Landing is reliable.
+- The camera feels natural.
+
+### Visuals
+- Unnecessary interface text is removed.
+- HUD is clean.
+- Character looks significantly better.
+- Character animation is smoother.
+- Environment has depth.
+- Parallax works.
+- Lighting transitions look natural.
+- Wildlife appears naturally.
+
+### Audio
+- All six supplied audio files are inspected.
+- Every available suitable file is integrated.
+- Music loops properly.
+- Ambient audio is context-aware.
+- Wildlife sounds are occasional.
+- Storm sounds occur only during suitable storm events.
+- Wolf sounds are restricted to appropriate environments.
+- Audio settings work independently.
+- No excessive sound overlap.
+- Audio survives pause/resume correctly.
+- No audio dependency on internet connectivity.
+
+### Performance
+- No unnecessary frame drops.
+- No blocking audio operations in the game loop.
+- No unbounded wildlife or particle creation.
+- No memory leaks caused by audio players or rendering resources.
+- No critical crashes.
+
+Do not report success without actual verification.
+
+---
+
+# 17. DOCUMENTATION AND FINAL REPORT
+
+Update project documentation where appropriate.
+
+Include:
+- Updated architecture.
+- Audio asset mapping.
+- Audio playback rules.
+- Volume settings.
+- Touch input changes.
+- Movement tuning values.
+- Wildlife behavior.
+- Weather behavior.
+- Known limitations.
+
+Create or update an audio asset documentation file such as:
+
+```text
+AUDIO_ASSETS.md
+```
+
+For every audio file, document:
+- Exact filename.
+- Usage.
+- Environment.
+- Playback type.
+- Loop behavior.
+- Default volume.
+- Licence information if known.
+
+Do not invent licence information.
+
+At completion, report:
+
+1. Root causes found.
+2. Touch latency fixes.
+3. Movement tuning changes.
+4. Visual improvements.
+5. Character improvements.
+6. Wildlife implemented.
+7. Audio files successfully integrated.
+8. Audio settings implemented.
+9. Files created or modified.
+10. Build result.
+11. Tests actually executed.
+12. Remaining issues.
+
+If any feature cannot be completed, state why and explain what remains.
+
+---
+
+# FINAL INSTRUCTION
+
+Polish the EXISTING TEPANTORER MATH game into a beautiful, relaxing, responsive, immersive native Android adventure.
+
+Prioritize:
+
+1. Immediate touch response.
+2. Relaxed gameplay pacing.
+3. Better character and animation.
+4. Clean, minimal interface.
+5. Beautiful natural environments.
+6. Living wildlife.
+7. Context-aware immersive audio.
+8. Stable performance.
+
+Use the six existing audio files by their exact filenames.
+
+Do not create unnecessary text, unnecessary UI panels, fake features, or decorative technical labels.
+
+The goal is not to make the game louder, faster, or more complicated.
+
+The goal is to make it feel alive, beautiful, peaceful, responsive, and genuinely enjoyable to play.
+
+Inspect first. Make focused changes. Build. Test. Fix regressions. Report honestly.

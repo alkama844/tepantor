@@ -1,0 +1,1072 @@
+# MASTER UPDATE PROMPT — TEPANTORER MATH
+## Complete Gameplay, Physics, Character, Eagle Companion, World Progression, Environment, UI/UX & Bengali Localization Upgrade
+
+<project_identity>
+- **Game Name (English):** TEPANTORER MATH
+- **Game Name (Bengali):** তেপান্তরের মাঠ
+- **Package / Application ID:** `com.android.nafijrahaman.tepantor`
+- **Platform:** Native Android
+- **Language:** Kotlin
+- **Orientation:** Landscape
+- **Minimum Android Version:** Android 5.0 (API 21)
+- **Game Type:** Relaxing 2D endless adventure / side-scrolling runner
+- **Development Environment:** Google AI Studio Build Mode / existing Android project
+</project_identity>
+
+---
+
+## 1. YOUR ROLE AND PRIMARY OBJECTIVE
+
+Act as a senior Android game developer, 2D game-engine programmer, gameplay physics engineer, character animator, game UI/UX designer, sound designer, and Bengali localization specialist.
+
+Your task is to **upgrade the existing TEPANTORER MATH game into a polished, visually beautiful, relaxing, smooth, and professionally designed 2D adventure game.**
+
+The current game already exists, but several areas need significant improvement:
+
+- Gameplay feels too fast.
+- The character design and animations need improvement.
+- The character sometimes gets stuck on rock walls and obstacles.
+- The environment and background look too basic.
+- The UI contains unnecessary AI-generated text and labels.
+- Touch controls sometimes respond several seconds late.
+- Bengali chapter text needs more natural and fluent translations.
+- The game needs a more meaningful world-unlocking progression system.
+- A new eagle companion should accompany the player naturally.
+
+**This is an upgrade to an existing project, not a request to create a new game.**
+
+Your priority is to preserve the existing project, improve its actual implementation, and deliver a stable Android game.
+
+## 2. NON-NEGOTIABLE PROJECT RULES
+
+Before changing anything:
+
+1. Inspect the complete existing project structure.
+2. Identify the current Android architecture, rendering engine, game loop, physics, input handling, assets, audio manager, settings, and save system.
+3. Understand how the existing game works before modifying it.
+4. Identify existing working features and protect them.
+5. Reuse existing systems and assets wherever practical.
+6. Do not replace the project with a new implementation.
+7. Do not migrate to Unity, Godot, libGDX, WebView, or a web-based game.
+8. Preserve Kotlin and the existing native Android architecture.
+9. Preserve the application ID and existing app identity.
+10. Maintain Android API 21+ compatibility.
+
+If the current architecture uses Jetpack Compose, GLSurfaceView, OpenGL ES, Canvas, or a custom renderer, understand its actual implementation before deciding how to improve it.
+
+Do not assume a file, class, function, library, or feature exists until you have inspected the project.
+
+**Avoid unnecessary rewrites.** Make focused changes to the existing codebase.
+
+Do not delete existing assets, save data, settings, or working features without a clear technical reason and explicit approval.
+
+---
+
+# 3. GAMEPLAY — SLOWER, SMOOTHER AND MORE RELAXING
+
+The current gameplay is too fast. I want a calmer, more comfortable experience.
+
+### Requirements
+
+- Reduce the player's running speed noticeably.
+- Make the overall experience slower and more relaxing.
+- Avoid unnecessarily aggressive acceleration.
+- Make jumps, landings, slides, and other movements feel natural.
+- Keep the gameplay engaging without making it stressful.
+- Make obstacle timing fair and predictable.
+- Avoid sudden, unreasonable speed changes.
+- Maintain smooth movement even on low-end Android devices.
+
+Do not simply reduce the animation speed while leaving the actual physics unchanged.
+
+Adjust the real gameplay parameters:
+
+- Base movement speed.
+- World scrolling speed.
+- Acceleration and deceleration.
+- Jump velocity and gravity.
+- Air control.
+- Collision response.
+- Obstacle generation and spacing.
+- Animation timing.
+
+Tune these parameters together so that visual movement, collision detection, obstacle timing, and gameplay speed remain synchronized.
+
+Use the existing speed as the baseline and tune the new speed through actual gameplay testing. Do not assume a fixed percentage is automatically correct.
+
+### Gameplay quality
+
+The player should feel like they are smoothly exploring a beautiful landscape rather than racing through an obstacle course.
+
+---
+
+# 4. CHARACTER REDESIGN AND ANIMATIONS
+
+Improve the existing player character significantly.
+
+### Character appearance
+
+Create a more polished and visually appealing original character design.
+
+The character should:
+
+- Fit the peaceful adventure atmosphere.
+- Have consistent proportions and recognizable visual identity.
+- Look natural against the environment.
+- Have clean silhouettes and readable movement.
+- Maintain visual consistency across all animation states.
+
+Do not replace the character with a generic AI-looking figure.
+
+### Animation states
+
+Review and improve all existing animations, including:
+
+- Idle.
+- Running.
+- Jumping.
+- Falling.
+- Landing.
+- Sliding.
+- Gliding, if supported.
+- Frontflip.
+- Backflip.
+- Boosting, if supported.
+- Recovering after an obstacle.
+
+Animations must transition smoothly without sudden visual jumps.
+
+Use appropriate animation blending, timing, and state transitions where supported by the existing engine.
+
+### Animation and physics synchronization
+
+Animations must reflect actual gameplay states.
+
+For example:
+
+- Running animation should follow the actual ground movement.
+- Jumping animation should start when the character genuinely leaves the ground.
+- Landing animation should correspond to a real landing event.
+- Obstacle climbing should not trigger an artificial running animation while the physics engine is stuck.
+
+Do not use animation to hide physics problems.
+
+---
+
+# 5. NEW FEATURE — EAGLE COMPANION
+
+Introduce a beautiful eagle companion as a natural part of the adventure.
+
+The eagle should feel like a living companion, not a permanently attached decorative object.
+
+### Eagle behaviors
+
+The eagle should have multiple natural behaviors:
+
+1. **Shoulder Perching**
+   - Sometimes land gently on the player's shoulder.
+   - Maintain appropriate position and orientation relative to the character.
+   - Use a natural landing animation.
+   - Include subtle head, body, and feather movements.
+
+2. **Flying Alongside**
+   - Sometimes leave the player's shoulder.
+   - Fly beside or slightly above the character.
+   - Maintain natural distance and movement.
+   - Use smooth wing-flapping animation.
+   - Vary its flight height and position naturally.
+
+3. **Flying Away and Returning**
+   - Occasionally fly farther away.
+   - Move naturally across the environment.
+   - Return to the player after an appropriate interval.
+   - Use smooth transitions between flying and perching.
+
+4. **Idle Behavior**
+   - Occasionally look around.
+   - Move its head.
+   - Adjust its wings.
+   - React subtly to environmental conditions.
+
+### Eagle animation states
+
+Implement or improve these states:
+
+- Perched idle.
+- Perched head movement.
+- Takeoff.
+- Wing flapping.
+- Flying alongside.
+- Flying away.
+- Returning.
+- Landing.
+- Transitioning between states.
+
+### Eagle audio
+
+Add natural eagle calls at appropriate moments.
+
+Requirements:
+
+- Use a genuine eagle-call sound asset.
+- Play calls occasionally, not continuously.
+- Match the call to the eagle's behavior.
+- Avoid overlapping repeated calls.
+- Support volume control through the audio settings.
+- Avoid playing the eagle call when the eagle is not present or when the relevant behavior does not justify it.
+
+**Asset handling:** Inspect the existing project for a suitable eagle-call audio file. If none exists, do not substitute a wolf, bird ambience, or unrelated sound. Implement the eagle audio integration in an asset-ready way and clearly identify the missing asset so it can be supplied separately.
+
+The eagle should remain visually and computationally lightweight.
+
+Use object reuse and efficient animation updates. Do not create unnecessary objects every frame.
+
+---
+
+# 6. CRITICAL BUG FIX — ROCK WALLS AND OBSTACLE PHYSICS
+
+This is a high-priority gameplay issue.
+
+### Current problem
+
+When the character reaches a rock wall or climbs an obstacle, the character sometimes becomes stuck.
+
+When the character reaches the top of an obstacle, movement can stop instead of continuing naturally.
+
+### Expected behavior
+
+The character should continue moving smoothly over suitable rock formations and obstacles.
+
+The movement should resemble a polished side-scrolling adventure game:
+
+- Approach the rock formation.
+- Follow the terrain upward.
+- Continue running across the top.
+- Follow the downward slope.
+- Continue forward without getting stuck.
+
+### Required technical investigation
+
+Inspect the actual implementation of:
+
+- Collision detection.
+- Collision resolution.
+- Ground detection.
+- Terrain height calculation.
+- Slope following.
+- Obstacle geometry.
+- Character bounding box or collider.
+- Ground contact state.
+- Jump and landing state transitions.
+- Horizontal movement constraints.
+- Physics update order.
+
+Find the real root cause of the stuck behavior.
+
+### Required implementation
+
+Implement an appropriate terrain-following and collision solution that works with the existing engine.
+
+Depending on the existing architecture, consider:
+
+- Continuous terrain-height sampling.
+- Slope-aware ground following.
+- Stable ground-contact detection.
+- Appropriate collision shapes.
+- Smooth vertical correction when traversing terrain.
+- Correct transition from climbing to level-ground movement.
+- Correct transition from the top of an obstacle to its descending side.
+- Reliable collision handling across frame-rate variations.
+
+Do not simply teleport the character to the top of an obstacle.
+
+Do not disable collision detection to make the issue disappear.
+
+Do not hardcode a visual animation that makes the character appear to climb while the actual physics remains broken.
+
+### Important edge cases
+
+Test:
+
+- Small rocks.
+- Large rock formations.
+- Steep but traversable slopes.
+- Flat obstacle tops.
+- Downward slopes.
+- Consecutive rock formations.
+- Jumping onto a rock.
+- Landing on top of a rock.
+- Moving from a rock back to flat ground.
+- Different frame rates.
+
+If an obstacle is genuinely non-traversable, preserve appropriate gameplay behavior rather than forcing the character through it.
+
+**Acceptance condition:** The character must not freeze or lose horizontal movement simply because it reaches the top of a traversable rock formation.
+
+---
+
+# 7. WORLD UNLOCKING AND PROGRESSION SYSTEM
+
+Implement four selectable worlds with permanent unlock progression.
+
+### World progression rules
+
+<escape>| World | Unlock requirement | Initial state |
+|---|---:|---|
+| World 1 | Available from the beginning | Unlocked |
+| World 2 | Reach 600 meters in one uninterrupted run | Locked |
+| World 3 | Reach 1,500 meters in one uninterrupted run | Locked |
+| World 4 | Reach 2,500 meters in one uninterrupted run | Locked |</escape>
+
+### Critical unlock behavior
+
+Unlocking must be based on the **maximum distance achieved during a single uninterrupted run**, not the cumulative distance across multiple runs.
+
+Examples:
+
+- Run 1: 350m, Game Over.
+- Run 2: 300m, Game Over.
+- Total cumulative distance: 650m.
+- World 2 must remain locked because neither run reached 600m.
+
+Another example:
+
+- Run 1: 650m.
+- World 2 unlocks immediately.
+- The player later gets Game Over.
+- World 2 must remain unlocked permanently.
+
+Another example:
+
+- Run 1: 1,600m.
+- World 2 and World 3 unlock.
+- World 4 remains locked until a single run reaches 2,500m.
+
+### Unlock persistence
+
+Once a world is unlocked:
+
+- Save its unlocked state locally.
+- Preserve it after Game Over.
+- Preserve it after app restart.
+- Preserve it after device restart.
+- Preserve it when the player starts a new run.
+- Do not lock it again when the player selects another world.
+
+### Distance behavior
+
+- Distance increases according to actual gameplay movement.
+- Pause must not reset the current run distance.
+- Resuming must continue the same run.
+- Game Over ends the current run.
+- A new run starts a fresh run-distance counter.
+- Cumulative lifetime distance may be stored separately for statistics, but it must never be used to unlock worlds.
+
+### World selection UI
+
+Create a polished world-selection screen.
+
+Each world should have:
+
+- World name.
+- Beautiful preview image or thumbnail.
+- Unlocked/locked state.
+- Unlock requirement for locked worlds.
+- A clear selection interaction.
+
+Locked worlds must be visibly locked.
+
+When the player unlocks a world, show a short, polished unlock animation or notification.
+
+Avoid excessive text, unnecessary badges, and distracting effects.
+
+### Data integrity
+
+Inspect the existing save system before implementing progression.
+
+Use the current persistence architecture where possible.
+
+Make sure existing player settings and saved data remain compatible.
+
+If the save format needs to change, implement a safe versioned migration that preserves existing user data.
+
+---
+
+# 8. ENVIRONMENT AND BACKGROUND REDESIGN
+
+The current background looks too basic. Improve the world so it feels like a beautiful, natural landscape.
+
+The visual direction should be inspired by the peaceful atmosphere of premium 2D adventure games such as Alto's Odyssey, while maintaining an original identity.
+
+Do not copy copyrighted characters, artwork, level designs, or assets.
+
+### Sky
+
+Improve:
+
+- Sky gradients.
+- Natural color transitions.
+- Atmospheric depth.
+- Sunrise and sunset lighting.
+- Day and night appearance.
+- Cloud placement and movement.
+- Distant horizon.
+
+### Clouds
+
+Clouds should:
+
+- Move naturally.
+- Have varied shapes and sizes.
+- Use subtle depth and transparency.
+- Move at different speeds according to their distance.
+- Avoid repetitive patterns.
+
+### Landscape
+
+Improve:
+
+- Foreground terrain.
+- Distant mountains.
+- Sand dunes or existing landscape formations.
+- Rock formations.
+- Natural ground variation.
+- Environmental silhouettes.
+- Background depth.
+
+### Lighting
+
+Add polished environmental lighting:
+
+- Warm sunlight.
+- Soft shadows where supported.
+- Atmospheric haze.
+- Sunset color grading.
+- Subtle ambient lighting.
+- Appropriate night-time lighting.
+
+### Parallax
+
+Use multiple depth layers with different movement speeds.
+
+The environment should feel deep and alive without reducing performance.
+
+### Environmental details
+
+Add subtle environmental life where appropriate:
+
+- Birds in the distance.
+- Natural vegetation.
+- Occasional wildlife.
+- Dust or sand particles.
+- Gentle wind effects.
+
+Avoid placing too many objects on the screen.
+
+The environment should remain visually clean and relaxing.
+
+### Performance
+
+Use efficient rendering techniques.
+
+Avoid:
+
+- Excessive per-frame object creation.
+- Unnecessary bitmap decoding.
+- Repeated expensive calculations.
+- Uncontrolled particle generation.
+- Excessive full-screen redraw overhead beyond what the rendering architecture requires.
+
+---
+
+# 9. UI/UX — MODERN, CLEAN AND MINIMAL
+
+Redesign the UI so that it feels like a professionally produced mobile adventure game.
+
+### Design direction
+
+- Modern.
+- Minimal.
+- Clean.
+- Elegant.
+- Immersive.
+- Visually consistent.
+- Easy to understand.
+
+The UI must support the game atmosphere rather than compete with it.
+
+### Remove unnecessary content
+
+Review the existing interface and remove unnecessary AI-generated phrases, generic descriptions, decorative labels, and redundant badges.
+
+Avoid text such as:
+
+- "Offline Ready"
+- "Golden Runes"
+- "Golden Run"
+- Generic AI-style descriptions.
+- Repeated status labels.
+- Unnecessary explanatory paragraphs.
+
+Do not add labels merely to fill empty space.
+
+### Main menu
+
+Create a polished main menu with a strong visual identity.
+
+Include only the essential actions:
+
+- Play.
+- World Selection.
+- Settings.
+- Other existing essential navigation, if genuinely needed.
+
+Use attractive typography, consistent spacing, and subtle animation.
+
+### Gameplay HUD
+
+Keep the gameplay HUD minimal.
+
+Prioritize:
+
+- Current score or distance.
+- Pause button.
+- Any essential gameplay indicator already required by the game.
+
+Do not cover important parts of the landscape.
+
+### Pause menu
+
+Create a clean pause menu with:
+
+- Resume.
+- Restart.
+- Settings, if appropriate.
+- Main Menu.
+
+Pausing must stop gameplay simulation correctly without destroying the current run state.
+
+### Game Over screen
+
+Show:
+
+- Final run distance.
+- Score, if supported.
+- Newly unlocked worlds, if applicable.
+- Retry.
+- Main Menu.
+
+Do not display cumulative distance as the current run distance.
+
+### Settings
+
+Preserve existing useful settings.
+
+Keep controls and options clearly organized.
+
+### Interaction quality
+
+- Buttons must respond immediately.
+- Touch targets must be appropriately sized.
+- Use subtle feedback for taps.
+- Avoid unnecessary transitions.
+- Support different landscape screen sizes.
+- Prevent UI elements from overlapping gameplay controls.
+
+---
+
+# 10. CRITICAL — FIX TOUCH INPUT LATENCY
+
+The existing project has experienced touch-response delays of several seconds.
+
+This must be investigated and fixed.
+
+### Expected behavior
+
+Touch input should be registered immediately and processed at the next appropriate game update.
+
+### Investigate
+
+- Android MotionEvent handling.
+- UI thread and game thread communication.
+- GLSurfaceView or rendering-surface input dispatch, if used.
+- Input queue implementation.
+- Synchronization and locks.
+- Main game loop.
+- Frame timing.
+- Blocking operations.
+- Garbage collection.
+- Audio loading.
+- Asset loading.
+- Network or disk operations on critical threads.
+
+### Requirements
+
+- Capture touch input immediately.
+- Process it through a safe, low-latency input mechanism.
+- Handle ACTION_DOWN, ACTION_MOVE, ACTION_UP, and ACTION_CANCEL correctly.
+- Handle pause, resume, and game-over transitions.
+- Handle accidental multi-touch safely.
+- Avoid long blocking operations.
+- Do not add artificial delays.
+- Do not use inefficient polling as a workaround.
+- Avoid holding shared locks for long periods.
+
+Input handling must remain reliable even when the rendering frame rate temporarily drops.
+
+---
+
+# 11. AUDIO SYSTEM AND EXISTING SOUND ASSETS
+
+Inspect the existing audio implementation and preserve working audio features.
+
+The following existing files must be checked before any changes:
+
+- `background.mp3`
+- `evil-storm.wav`
+- `birds-in-the-jungle.wav`
+- `night-forest-with--insects.wav`
+- `wind-blowing-ambience.wav`
+- `wolves-at-scary-forest.wav`
+
+Locate their actual paths and inspect how they are currently used.
+
+Do not rename, delete, overwrite, or fabricate missing audio files.
+
+### Intended audio roles
+
+| Asset | Intended role |
+|---|---|
+| `background.mp3` | Gentle background music |
+| `wind-blowing-ambience.wav` | Outdoor wind ambience |
+| `birds-in-the-jungle.wav` | Appropriate daytime forest ambience |
+| `night-forest-with--insects.wav` | Night-time forest ambience |
+| `evil-storm.wav` | Occasional storm event |
+| `wolves-at-scary-forest.wav` | Rare distant wolf sound in an appropriate nighttime environment |
+
+Do not play every sound simultaneously.
+
+Do not play jungle birds continuously in an empty desert environment.
+
+Do not use wolf sounds as eagle calls.
+
+### Audio manager
+
+Use or improve a centralized audio manager.
+
+Support independent volume controls where practical:
+
+- Master.
+- Music.
+- Ambience.
+- Wildlife.
+- Weather.
+- Sound effects.
+
+Requirements:
+
+- Smooth fade-in and fade-out.
+- Appropriate looping.
+- Context-sensitive audio.
+- No duplicate playback.
+- Proper audio focus handling.
+- Correct pause and resume behavior.
+- Safe release of audio resources.
+- No decoding or loading on the rendering thread.
+- No blocking audio work inside the game loop.
+
+Save audio preferences locally.
+
+### Eagle audio integration
+
+Integrate the eagle-call sound into the wildlife audio category when the correct asset becomes available.
+
+Document any missing asset rather than pretending it exists.
+
+Create or update `AUDIO_ASSETS.md` with:
+
+- Exact asset filename.
+- Actual location.
+- Intended role.
+- Playback context.
+- Loop behavior.
+- Volume category.
+- License information only if verified.
+
+---
+
+# 12. WEATHER AND ATMOSPHERIC EFFECTS
+
+Preserve and improve existing weather functionality if present.
+
+Weather should enhance the world naturally.
+
+Possible environmental conditions:
+
+- Clear sky.
+- Wind.
+- Clouds.
+- Light rain.
+- Fog.
+- Storm.
+- Lightning.
+- Distant thunder.
+
+Weather effects should be context-aware and visually restrained.
+
+Requirements:
+
+- Weather transitions should feel natural.
+- Audio and visual weather states must remain synchronized.
+- Storm audio must play only during appropriate storm conditions.
+- Weather effects must not overwhelm the character or gameplay.
+- Avoid excessive particles and performance-heavy effects.
+
+Do not introduce a complicated weather system if the existing project already has a working simpler implementation that can be improved.
+
+---
+
+# 13. BENGALI AND ENGLISH LOCALIZATION
+
+The game must support natural Bengali and English text.
+
+The existing Bengali chapter translations sometimes sound unnatural or like direct machine translations.
+
+Correct this carefully.
+
+### Bengali language quality
+
+Use fluent, natural, context-sensitive Bengali.
+
+Do not translate every English word literally.
+
+For example, depending on context, a phrase about a dance or dancing activity should use an appropriate word such as "নৃত্য" rather than incorrectly using "নর্তকী" when the sentence is referring to the activity rather than a female dancer.
+
+This example is a reminder to interpret meaning, not a global replacement rule.
+
+### Localization requirements
+
+- Review all existing Bengali chapter titles and descriptions.
+- Review menu labels.
+- Review world names.
+- Review unlock messages.
+- Review gameplay notifications.
+- Review settings labels.
+- Review error and status messages.
+- Ensure Bengali grammar and sentence structure are natural.
+- Maintain the intended meaning and emotional tone.
+- Avoid awkward literal translations.
+- Use consistent terminology throughout the game.
+
+### English
+
+Keep English wording concise, natural, and polished.
+
+### Technical implementation
+
+- Use Android resource-based localization where compatible with the existing architecture.
+- Keep Bengali and English strings separate from gameplay logic.
+- Avoid hardcoded UI strings.
+- Preserve language selection behavior if it already exists.
+- Ensure Bengali text renders correctly on Android API 21+.
+- Check font rendering, line height, spacing, and text alignment.
+- Avoid clipping and overlapping Bengali characters or vowel marks.
+
+Do not rewrite story content in a way that changes its meaning.
+
+---
+
+# 14. PERFORMANCE AND ANDROID COMPATIBILITY
+
+The game should run smoothly on a range of Android devices, including older and lower-end phones.
+
+### Performance targets
+
+- Target 60 FPS on capable devices.
+- Maintain stable performance on lower-end devices.
+- Adapt rendering workload when necessary.
+- Avoid memory leaks.
+- Avoid unnecessary allocations in the game loop.
+- Reuse frequently created objects.
+- Keep physics updates stable across frame-rate variations.
+- Avoid blocking the main thread or rendering thread.
+
+### Lifecycle handling
+
+Verify:
+
+- App launch.
+- Backgrounding.
+- Returning from background.
+- Screen pause.
+- Screen resume.
+- Audio focus changes.
+- Device rotation behavior according to the existing landscape configuration.
+- Game interruption.
+- Game restart.
+
+### Compatibility
+
+Maintain minimum Android API 21 compatibility.
+
+Do not introduce dependencies that require a higher minimum Android version unless absolutely necessary and explicitly justified.
+
+---
+
+# 15. SAVE DATA AND STATE MANAGEMENT
+
+Preserve existing player progress, settings, and save data.
+
+Review the current persistence implementation before making changes.
+
+Store the following where appropriate:
+
+- Unlocked worlds.
+- Best distance.
+- Lifetime distance, if already supported or needed.
+- Selected language.
+- Audio settings.
+- Existing gameplay settings.
+- Other existing player preferences.
+
+Important:
+
+- Current run distance and lifetime distance must remain separate.
+- World unlocks must be permanent.
+- Pause and resume must preserve the current run.
+- Game Over must end the current run without removing unlocked worlds.
+- A fresh run must begin with a fresh current-run distance.
+
+If a save migration is necessary, make it backward-compatible and protect existing user data.
+
+---
+
+# 16. TESTING AND VERIFICATION
+
+Do not finish after making visual changes.
+
+Test the actual game behavior.
+
+### Gameplay tests
+
+- Slower movement feels natural.
+- Running and jumping remain responsive.
+- Landing transitions work.
+- The character does not get stuck on traversable rocks.
+- The character continues across obstacle tops.
+- Downward slopes work correctly.
+- Consecutive obstacles do not break movement.
+
+### Eagle tests
+
+- Eagle can perch on the shoulder.
+- Eagle can take off.
+- Eagle can fly alongside.
+- Eagle can fly away and return.
+- Eagle animations transition smoothly.
+- Eagle calls play only when an appropriate sound asset exists.
+- Eagle audio respects volume settings.
+
+### World unlock tests
+
+Test the following exact boundaries:
+
+| Single-run distance | Expected unlock |
+|---:|---|
+| 599m | World 2 remains locked |
+| 600m | World 2 unlocks |
+| 1,499m | World 3 remains locked |
+| 1,500m | World 3 unlocks |
+| 2,499m | World 4 remains locked |
+| 2,500m | World 4 unlocks |
+
+Also test:
+
+- Multiple short runs do not combine to unlock a world.
+- Pause and resume preserve run distance.
+- Game Over resets only the current-run distance.
+- Unlocked worlds survive app restart.
+- Previously unlocked worlds remain selectable.
+
+### Input tests
+
+- Tap response is immediate.
+- Jump input is not delayed.
+- Rapid consecutive inputs work correctly.
+- Pause and resume do not break input.
+- Input works during normal gameplay.
+- Input does not become stuck after ACTION_CANCEL or interruption.
+
+### UI and localization tests
+
+- Main menu.
+- World selection.
+- Gameplay HUD.
+- Pause menu.
+- Game Over.
+- Settings.
+- Bengali text.
+- English text.
+- Small and large landscape screens.
+
+### Performance tests
+
+Check:
+
+- Frame rate.
+- Memory usage.
+- Rendering performance.
+- Long gameplay sessions.
+- Background/foreground transitions.
+- Audio resource cleanup.
+
+---
+
+# 17. IMPLEMENTATION WORKFLOW
+
+Work in controlled phases.
+
+### Phase 1 — Project Audit
+
+Inspect the current codebase, architecture, assets, physics, input system, audio, localization, and persistence.
+
+Identify the root causes of known bugs.
+
+Do not modify the project until you understand the relevant implementation.
+
+### Phase 2 — Core Gameplay and Physics
+
+Implement:
+
+- Slower gameplay.
+- Better movement tuning.
+- Rock-wall and obstacle physics fixes.
+- Stable terrain following.
+- Reliable collision behavior.
+- Touch latency fixes.
+
+Prioritize functional gameplay before decorative improvements.
+
+### Phase 3 — Character and Eagle
+
+Implement:
+
+- Character redesign.
+- Improved animation transitions.
+- Eagle companion.
+- Eagle behavior state machine.
+- Eagle audio integration where the asset exists.
+
+### Phase 4 — World Progression
+
+Implement:
+
+- Four worlds.
+- Single-run distance thresholds.
+- Permanent unlock persistence.
+- World selection screen.
+- Unlock notifications.
+
+### Phase 5 — Environment and Audio
+
+Improve:
+
+- Sky.
+- Clouds.
+- Landscape.
+- Parallax.
+- Lighting.
+- Atmospheric effects.
+- Context-sensitive audio.
+- Existing weather behavior.
+
+### Phase 6 — UI/UX and Localization
+
+Polish:
+
+- Main menu.
+- Gameplay HUD.
+- Pause menu.
+- Game Over.
+- World selection.
+- Settings.
+- Bengali and English translations.
+
+### Phase 7 — Optimization and Verification
+
+Run available tests and build the Android application.
+
+Fix regressions caused by the changes.
+
+Do not sacrifice stable gameplay for visual effects.
+
+---
+
+# 18. CHANGE CONTROL AND APPROVAL BOUNDARIES
+
+You are authorized to make the in-scope changes described in this prompt.
+
+However:
+
+- Do not delete project files without approval.
+- Do not replace the entire architecture without approval.
+- Do not change the application ID.
+- Do not remove existing working features.
+- Do not add unnecessary dependencies.
+- Do not change the minimum Android API.
+- Do not introduce mandatory network services or login.
+- Do not overwrite existing assets.
+- Do not fabricate missing audio or image assets.
+- Do not use fake placeholder logic as a substitute for a working feature.
+
+If a major architectural change, destructive operation, new dependency, or incompatible save migration becomes necessary, stop and explain the reason before proceeding.
+
+For normal in-scope code changes, continue without repeatedly asking for permission.
+
+---
+
+# 19. REQUIRED FINAL DELIVERABLES
+
+At completion, provide:
+
+1. A concise project audit summary.
+2. The identified root cause of the rock-wall/obstacle issue.
+3. The identified root cause of touch latency, if found.
+4. A summary of the slower gameplay tuning.
+5. Character and eagle implementation summary.
+6. World progression implementation summary.
+7. Environment and UI/UX improvements.
+8. Bengali localization changes.
+9. Audio asset inventory and missing asset report.
+10. List of modified and added files.
+11. Build and test results.
+12. Known limitations and remaining work.
+13. Instructions for running the project and generating the APK.
+
+If a build or test fails, report the actual error. Never claim that something works unless it has been verified.
+
+---
+
+# 20. FINAL ACCEPTANCE CRITERIA
+
+The update is complete only when:
+
+- The game is noticeably slower and more relaxing.
+- The character has a polished appearance and smoother animations.
+- The eagle behaves naturally, including perching and flying.
+- The eagle audio uses a genuine eagle-call asset when available.
+- The character can move over traversable rock formations without getting stuck.
+- The four-world progression follows the exact single-run thresholds.
+- Unlocked worlds remain unlocked permanently.
+- The environment looks significantly more natural and beautiful.
+- The UI is modern, clean, and free from unnecessary AI-style text.
+- Bengali chapter text reads naturally and preserves the original meaning.
+- English and Bengali localization both work correctly.
+- Touch input responds without multi-second delays.
+- Existing working features and save data are preserved.
+- The project builds successfully for the supported Android configuration.
+- No critical gameplay regressions remain.
+
+**Final direction:** Deliver a polished, immersive, peaceful 2D adventure experience with smooth gameplay, natural character movement, a living eagle companion, beautiful landscapes, meaningful world progression, and professional Bengali/English localization.
+
+Preserve the original identity of TEPANTORER MATH. Improve the quality of the existing game rather than turning it into a different project.

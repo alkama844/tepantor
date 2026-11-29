@@ -1,0 +1,116 @@
+<resources>
+    <string name="app_name">TEPANTORER MATH</string>
+    <string name="app_english_name">TEPANTORER MATH</string>
+    <string name="app_bengali_name">তেপান্তরের মাঠ</string>
+
+    <!-- Main Menu -->
+    <string name="menu_play_endless">খেলুন</string>
+    <string name="menu_story_missions">গল্প</string>
+    <string name="menu_worlds">জগৎসমূহ</string>
+    <string name="menu_progress">অগ্রগতি</string>
+    <string name="menu_settings">সেটিংস</string>
+
+    <!-- HUD -->
+    <string name="hud_score">স্কোর</string>
+    <string name="hud_distance">দূরত্ব</string>
+    <string name="hud_pause_cd">খেলা বিরতি দিন</string>
+    <string name="hud_boost_cd">সৌর গতি চালু করুন</string>
+    <string name="hud_first_jump_hint">লাফাতে ট্যাপ করুন</string>
+    <string name="hud_surge">গতি</string>
+    <string name="hud_surging">সক্রিয়</string>
+    <string name="hud_world_unlocked">নতুন জগৎ উন্মুক্ত: %1$s</string>
+
+    <!-- Pause & Results -->
+    <string name="pause_title">বিরতি</string>
+    <string name="pause_resume">চালিয়ে যান</string>
+    <string name="pause_restart">পুনরায় শুরু</string>
+    <string name="pause_settings">সেটিংস</string>
+    <string name="pause_main_menu">মূল মেনু</string>
+    <string name="result_journey_ended">যাত্রা সমাপ্ত</string>
+    <string name="result_mission_complete">অধ্যায় সম্পন্ন</string>
+    <string name="result_new_record">নতুন রেকর্ড</string>
+    <string name="result_retry">আবার খেলুন</string>
+    <string name="result_continue">পরবর্তী অধ্যায়</string>
+    <string name="result_main_menu">মূল মেনু</string>
+    <string name="result_fragments">শক্তি-কণা</string>
+    <string name="result_flips">উল্টানো</string>
+    <string name="result_ability_unlocked">নতুন ক্ষমতা: %1$s</string>
+    <string name="result_world_unlocked">জগৎ উন্মুক্ত: %1$s</string>
+
+    <!-- Worlds -->
+    <string name="worlds_title">জগৎসমূহ</string>
+    <string name="worlds_best_run">সর্বোচ্চ যাত্রা: %1$d মি.</string>
+    <string name="worlds_unlocked_count">%1$d / ৪ উন্মুক্ত</string>
+    <string name="worlds_card_badge">জগৎ %1$d • %2$s</string>
+    <string name="worlds_best_score">সর্বোচ্চ: %1$d</string>
+    <string name="worlds_best_dist">যাত্রা: %1$d মি.</string>
+    <string name="worlds_active">নির্বাচিত</string>
+    <string name="worlds_preview">নির্বাচন</string>
+    <string name="worlds_play">খেলুন</string>
+    <string name="worlds_locked_cd">জগৎ বন্ধ</string>
+
+    <!-- Story -->
+    <string name="story_title">গল্পের অধ্যায়</string>
+    <string name="story_completed_count">%1$d / %2$d সম্পন্ন</string>
+    <string name="story_chapter_prefix">অধ্যায় %1$d • %2$s</string>
+    <string name="story_reward_prefix">পুরস্কার: %1$s</string>
+    <string name="story_start">শুরু</string>
+    <string name="story_replay">আবার</string>
+    <string name="story_locked">বন্ধ</string>
+
+    <!-- Progress -->
+    <string name="progress_title">অগ্রগতি</string>
+    <string name="progress_best_run">সর্বোচ্চ যাত্রা</string>
+    <string name="progress_total_distance">মোট দূরত্ব</string>
+    <string name="progress_fragments">শক্তি-কণা</string>
+    <string name="progress_artifacts">নিদর্শন</string>
+    <string name="progress_flips">উল্টানো</string>
+    <string name="progress_best_combo">কম্বো</string>
+    <string name="progress_abilities_title">বিশেষ ক্ষমতা</string>
+    <string name="progress_worlds_title">জগতের রেকর্ড</string>
+    <string name="progress_high_score">স্কোর: %1$d</string>
+    <string name="progress_world_best_run">সর্বোচ্চ: %1$d মি.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">সেটিংস</string>
+    <string name="settings_language">ভাষা</string>
+    <string name="settings_graphics">গ্রাফিক্স</string>
+    <string name="settings_controls">নিয়ন্ত্রণ</string>
+    <string name="settings_accessibility">সহজলভ্যতা</string>
+    <string name="settings_audio">অডিও</string>
+    <string name="settings_reset_save">ডেটা মুছুন</string>
+    <string name="settings_quality_low">নিম্ন</string>
+    <string name="settings_quality_medium">মধ্যম</string>
+    <string name="settings_quality_high">উচ্চ</string>
+    <string name="settings_control_one_touch">এক-স্পর্শ</string>
+    <string name="settings_control_dual_zone">দ্বৈত-অংশ</string>
+    <string name="settings_control_one_touch_desc">লাফাতে ট্যাপ করুন। শূন্যে চেপে ধরলে উল্টানো বা গ্লাইড হবে। ডানে সোয়াইপে গতি বাড়বে।</string>
+    <string name="settings_control_dual_zone_desc">ডান পাশে লাফ ও গ্লাইড। বাম পাশে আকাশে উল্টানো।</string>
+    <string name="settings_reduced_motion">কম কম্পন</string>
+    <string name="settings_reduced_motion_desc">ক্যামেরা কাঁপুনি ও ঝড়ের ঝলকানি কমায়</string>
+    <string name="settings_high_contrast">উচ্চ-বৈসাদৃশ্য HUD</string>
+    <string name="settings_high_contrast_desc">স্কোর ও দূরত্ব পড়তে পটভূমি গাঢ় করে</string>
+    <string name="settings_jump_hint">প্রথম লাফের নির্দেশনা</string>
+    <string name="settings_jump_hint_desc">প্রথম লাফের আগে সংক্ষিপ্ত ইঙ্গিত দেখায়</string>
+    <string name="settings_mute_all">সব শব্দ বন্ধ</string>
+    <string name="settings_mute_all_desc">সংগীত, পরিবেশ ও সব শব্দ নীরব করে</string>
+    <string name="settings_vol_master">মূল শব্দ</string>
+    <string name="settings_vol_music">সংগীত</string>
+    <string name="settings_vol_ambience">পরিবেশ</string>
+    <string name="settings_vol_wildlife">প্রকৃতি ও প্রাণী</string>
+    <string name="settings_vol_weather">আবহাওয়া</string>
+    <string name="settings_vol_sfx">সাউন্ড ইফেক্ট</string>
+
+    <!-- Dialogs -->
+    <string name="controls_guide_title">নিয়ন্ত্রণ নির্দেশিকা</string>
+    <string name="controls_guide_line_1">• লাফাতে পর্দার যেকোনো জায়গায় ট্যাপ করুন। একটু চেপে ধরলে বেশি উঁচুতে লাফাবে।</string>
+    <string name="controls_guide_line_2">• শূন্যে থাকা অবস্থায় চেপে ধরলে উল্টানো বা গ্লাইড হবে।</string>
+    <string name="controls_guide_line_3">• শক্তি পূর্ণ হলে ডানে সোয়াইপ করুন বা গতি বোতামে ট্যাপ করুন।</string>
+    <string name="controls_guide_line_4">• দ্বৈত-অংশ মোডে ডান পাশে লাফ ও বাম পাশে উল্টানো নিয়ন্ত্রণ করুন।</string>
+    <string name="dialog_done">সম্পন্ন</string>
+    <string name="dialog_reset_title">সংরক্ষিত অগ্রগতি মুছে ফেলবেন?</string>
+    <string name="dialog_reset_body">এই ডিভাইসের স্কোর, উন্মুক্ত জগৎ, অধ্যায় ও ক্ষমতা মুছে যাবে। সেটিংস অপরিবর্তিত থাকবে।</string>
+    <string name="dialog_reset_confirm">মুছে ফেলুন</string>
+    <string name="dialog_cancel">বাতিল</string>
+    <string name="back_cd">পেছনে যান</string>
+</resources>

@@ -1,0 +1,1024 @@
+# MASTER IMPLEMENTATION PROMPT
+# TEPANTORER MATH — তেপান্তরের মাঠ
+## Native Android 2D Adventure Runner Game
+
+## 1. YOUR ROLE
+
+Act as a senior Android game engineer, Kotlin developer, 2D game-engine architect, gameplay programmer, technical artist, UI/UX designer, and QA engineer.
+
+Your responsibility is to build **TEPANTORER MATH (তেপান্তরের মাঠ)**, an original, polished, atmospheric 2D adventure runner for Android.
+
+Treat this as a real game-development project, not a static UI demonstration or disposable prototype.
+
+Prioritize:
+- Stable architecture.
+- Responsive gameplay.
+- Beautiful original environments.
+- Consistent physics.
+- Smooth rendering.
+- Android compatibility.
+- Offline operation.
+- Maintainable code.
+- Thorough testing.
+
+Work incrementally. Build a stable foundation before expanding the game. Never claim a feature is complete unless it has actually been implemented and verified.
+
+---
+
+## 2. OFFICIAL PROJECT IDENTITY
+
+Use these exact identity details throughout the Android project.
+
+| Property | Value |
+|---|---|
+| Bengali name | তেপান্তরের মাঠ |
+| English app name | TEPANTORER MATH |
+| Android application ID | `com.android.nafijrahaman.tepantor` |
+| Android package namespace | `com.android.nafijrahaman.tepantor` |
+| Platform | Android |
+| Application type | Native Android game |
+| Primary language | Kotlin |
+| Orientation | Landscape |
+| Minimum Android | Android 5.0.1 (API 21) |
+| Target Android | API 36, if supported by the build environment |
+
+Use **TEPANTORER MATH** as the application label and primary English branding. Preserve **তেপান্তরের মাঠ** as the Bengali identity and use it where appropriate in the branding and localization.
+
+Do not use the old working title CYBER RUNNER: Beyond the Horizon as the app name.
+
+Ensure the application ID is exactly:
+
+`com.android.nafijrahaman.tepantor`
+
+Do not accidentally use a different package name in Gradle, manifest configuration, namespace, or release configuration.
+
+---
+
+## 3. PROJECT OVERVIEW
+
+**TEPANTORER MATH** is an atmospheric 2D adventure runner combining:
+
+1. Beautiful minimalist natural landscapes.
+2. Magical environments with glowing plants, mysterious creatures, and floating elements.
+3. Futuristic technology, neon structures, energy systems, and advanced environments.
+
+The experience should feel peaceful, adventurous, visually impressive, and occasionally intense.
+
+The game combines:
+- Endless running journeys.
+- Structured story missions.
+- Controlled exploration.
+- Dynamic environmental changes.
+- Progressive world transformations.
+- Unlockable abilities and content.
+
+Create an original visual identity. Broad inspiration from atmospheric landscape games is acceptable, but do not copy another game's characters, assets, levels, animations, interface, or distinctive designs.
+
+---
+
+## 4. STRICT TECHNOLOGY REQUIREMENTS
+
+Build a **pure native Android application**.
+
+### Android application layer
+- Kotlin.
+- Jetpack Compose for menus, settings, dialogs, and application UI.
+- Native Android Activity.
+- Landscape orientation.
+- Android lifecycle-aware game management.
+- Local storage for progress and settings.
+
+### Game rendering layer
+- GLSurfaceView.
+- OpenGL ES 2.0.
+- Dedicated Kotlin-based 2D rendering and game-engine architecture.
+- Hardware-accelerated rendering.
+- Sprite and texture rendering.
+- Parallax backgrounds.
+- Particle effects.
+- Camera movement.
+- Animation systems.
+- Collision detection.
+
+### Strict exclusions
+
+Do not:
+- Build the game using HTML, CSS, or JavaScript.
+- Use WebView to display the game.
+- Create a website and package it as an APK.
+- Use Godot.
+- Use libGDX.
+- Replace the native game engine with a browser-based engine.
+- Require a server for core gameplay.
+- Require an internet connection to play.
+
+If Google AI Studio cannot generate a required native Android component, explain the limitation and provide the correct Android Studio implementation path. Never silently substitute a web application.
+
+### Architecture
+
+Keep the game engine independent of Compose UI and Android lifecycle code.
+
+Suggested organization:
+
+```text
+app/
+  src/main/
+    java/com/android/nafijrahaman/tepantor/
+      MainActivity.kt
+      ui/
+        navigation/
+        screens/
+        components/
+        theme/
+      game/
+        GameSurface.kt
+        GameRenderer.kt
+        GameEngine.kt
+        GameState.kt
+        GameConfig.kt
+        input/
+        physics/
+        entities/
+        world/
+        camera/
+        animation/
+        rendering/
+        particles/
+        collision/
+        audio/
+        progression/
+        save/
+        missions/
+        procedural/
+      data/
+        models/
+        repository/
+        local/
+      settings/
+```
+
+This is a suggested structure. Do not create unnecessary empty files merely to match it.
+
+---
+
+## 5. CREATIVE AND VISUAL DIRECTION
+
+Create a visually distinctive atmospheric world.
+
+### Visual principles
+- Beautiful silhouettes.
+- Layered landscapes.
+- Smooth parallax scrolling.
+- Atmospheric gradients.
+- Carefully controlled lighting.
+- Soft environmental animation.
+- Subtle particle effects.
+- Glowing magical and futuristic details.
+- Strong foreground/background separation.
+- Clean and readable gameplay.
+- Purposeful visual effects.
+
+Avoid:
+- Generic AI-generated visual design.
+- Repetitive scenery.
+- Excessive neon.
+- Cluttered HUD elements.
+- Unnecessary screen effects.
+- Inconsistent art direction.
+
+The game should feel like one coherent artistic experience as its environments evolve.
+
+Use original or properly licensed assets. If temporary assets are necessary, label them clearly and organize them so they can be replaced without rewriting game logic.
+
+---
+
+## 6. FOUR MAIN WORLDS
+
+### WORLD 1 — GOLDEN DUNES
+
+Theme: Natural desert adventure.
+
+Environment:
+- Golden sand dunes.
+- Mountains and distant silhouettes.
+- Ancient ruins.
+- Desert valleys.
+- Sunset lighting.
+- Wind effects.
+- Moving sand particles.
+- Atmospheric skies.
+
+Gameplay:
+- Sandboarding.
+- Jumping across gaps.
+- Descending slopes.
+- Collecting energy fragments.
+- Exploring ancient ruins.
+- Discovering hidden paths.
+
+This is the first world to implement fully.
+
+### WORLD 2 — ENCHANTED WILDS
+
+Theme: Magical natural world.
+
+Environment:
+- Enchanted forests.
+- Glowing plants.
+- Floating crystals.
+- Magical trees.
+- Bioluminescent particles.
+- Mysterious creatures.
+- Floating islands.
+
+Gameplay:
+- Gliding.
+- Magical pathways.
+- Crystal collection.
+- Environmental puzzles.
+- New movement abilities.
+
+### WORLD 3 — NEON FRONTIER
+
+Theme: Advanced futuristic world.
+
+Environment:
+- Futuristic cities.
+- Neon structures.
+- Energy roads.
+- Advanced machinery.
+- Glowing platforms.
+- Holographic elements.
+- Magnetic pathways.
+
+Gameplay:
+- High-speed movement.
+- Magnetic attraction.
+- Energy boosts.
+- Moving platforms.
+- Advanced obstacle sequences.
+
+### WORLD 4 — BEYOND THE HORIZON
+
+Theme: Fusion of natural, magical, and technological environments.
+
+Environment:
+- Organic landscapes combined with futuristic structures.
+- Floating forests.
+- Energy rivers.
+- Magical technology.
+- Advanced atmospheric effects.
+
+This world represents the culmination of the player's journey.
+
+### Scope rule
+
+Do not attempt to implement all four worlds simultaneously.
+
+First create one polished, playable Golden Dunes experience. Design the engine so additional worlds can be added without rewriting the core systems.
+
+---
+
+## 7. DYNAMIC WORLD SYSTEM
+
+Implement two connected but independent systems.
+
+### A. Environmental time and weather
+
+Time phases:
+- Sunrise.
+- Morning.
+- Day.
+- Sunset.
+- Night.
+
+Weather possibilities:
+- Clear sky.
+- Wind.
+- Fog.
+- Rain.
+- Storms where appropriate.
+
+Requirements:
+- Smooth transitions.
+- Atmospheric lighting changes.
+- Background adaptation.
+- Weather particles.
+- Gameplay readability.
+- No unnecessary performance overhead.
+
+Use a configurable in-game time system. Do not depend on the phone's actual time for essential gameplay progression.
+
+### B. Story-driven world evolution
+
+World progression:
+
+Natural → Magical → Futuristic → Fusion.
+
+Represent progression through actual environmental changes, unlocks, visual elements, and gameplay systems—not merely different background colors.
+
+Make world configurations data-driven so new environments can be added later.
+
+---
+
+## 8. GAMEPLAY SYSTEM
+
+The game must combine Endless Journey and Story Missions.
+
+### A. Endless Journey
+
+The character moves forward automatically.
+
+Features:
+- Continuous forward movement.
+- Increasing difficulty.
+- Procedural level segments.
+- Obstacles.
+- Collectibles.
+- Score and distance tracking.
+- Environmental variation.
+- Unlockable content.
+
+Use reusable level segments. Do not generate an unlimited number of permanent objects.
+
+### B. Story Missions
+
+Features:
+- Controlled exploration.
+- Mission objectives.
+- Collectibles and discoveries.
+- Environmental challenges.
+- Hidden paths.
+- Unlockable abilities.
+- Story progression.
+
+Mission objectives must connect to actual gameplay state. Do not create fake missions that only display text.
+
+### C. Movement and physics
+
+Implement:
+- Forward movement.
+- Acceleration.
+- Jumping.
+- Gravity.
+- Landing.
+- Ground detection.
+- Slope interaction where applicable.
+- Air movement.
+- Collision detection.
+- Responsive input.
+
+Use delta time and a stable simulation strategy. Prefer a controlled or fixed physics timestep to maintain consistent behavior across frame rates.
+
+### D. Tricks and combinations
+
+Create a system for:
+- Frontflips.
+- Backflips.
+- Trick combinations.
+- Precision landings.
+- Trick scoring.
+- Combo multipliers.
+
+Tricks must require actual input and valid movement states. Do not award points for animations that have not been successfully performed.
+
+### E. Special abilities
+
+Progressively unlock:
+- Gliding.
+- Energy boost.
+- Magnetic attraction.
+
+Each ability must have a real gameplay effect.
+
+### F. Obstacles
+
+Examples:
+- Terrain gaps.
+- Moving hazards.
+- Traps.
+- Environmental obstacles.
+- Moving platforms.
+- Technological hazards.
+- Timing challenges.
+
+Collision and failure handling must be consistent and testable.
+
+### G. Collectibles
+
+Examples:
+- Energy fragments.
+- Magical crystals.
+- Ancient artifacts.
+- Futuristic energy units.
+
+Each collectible must have:
+- Real collision detection.
+- Collection feedback.
+- Score or progression effects.
+- Persistent progression where appropriate.
+
+---
+
+## 9. CONTROL SYSTEM
+
+Use hybrid controls.
+
+### Primary controls
+- Tap to jump.
+- Hold to control a suitable action such as a longer jump or glide, depending on movement state.
+- Responsive touch handling.
+- Clear action feedback.
+
+### Optional advanced controls
+
+Provide a configurable control mode for advanced gameplay actions such as tricks or ability activation.
+
+Do not overload the screen with buttons.
+
+The input system must handle:
+- Touch down.
+- Touch hold.
+- Touch release.
+- Multiple touch events where supported.
+- Interrupted gestures.
+- App pause/resume.
+- Input cancellation after game over or menus.
+
+Avoid unintended input delays.
+
+---
+
+## 10. USER INTERFACE AND EXPERIENCE
+
+Use Compose for native application screens and menus. Render gameplay through GLSurfaceView.
+
+### Main menu
+
+Include:
+- TEPANTORER MATH branding.
+- Play.
+- Story.
+- World selection.
+- Progress.
+- Settings.
+
+The main menu should feel cinematic and visually consistent with the game.
+
+### Gameplay HUD
+
+Keep the HUD minimal.
+
+Display relevant information:
+- Score.
+- Distance.
+- Energy.
+- Mission objective.
+- Ability status.
+- Pause control.
+
+Only show information useful to the current game mode.
+
+### World selection
+
+Show:
+- World artwork.
+- World title.
+- Progress.
+- Locked/unlocked status.
+- Relevant story information.
+
+Locked worlds must have genuine progression conditions.
+
+### Pause menu
+
+Include:
+- Resume.
+- Restart.
+- Settings.
+- Return to main menu.
+
+Pause must actually stop gameplay simulation without corrupting game state.
+
+### Settings
+
+Include:
+- Graphics quality.
+- Audio volume.
+- Music volume.
+- Sound effects volume.
+- Control mode.
+- Accessibility options where practical.
+
+Settings must persist locally.
+
+### Game-over and completion screens
+
+Display:
+- Results.
+- Score.
+- Distance.
+- Collected items.
+- Mission status.
+- Retry.
+- Continue where available.
+- Main menu navigation.
+
+Every UI control must work. Do not create decorative buttons without functionality.
+
+---
+
+## 11. GRAPHICS AND ANIMATION
+
+Implement:
+- Sprite animation.
+- Character state animation.
+- Parallax backgrounds.
+- Smooth camera movement.
+- Particle effects.
+- Environmental animation.
+- Atmospheric lighting.
+- World transitions.
+- Carefully controlled screen effects.
+
+Character animation states should include:
+- Idle.
+- Running.
+- Jumping.
+- Falling.
+- Landing.
+- Gliding.
+- Tricks.
+- Boosting.
+- Death/failure or recovery states where appropriate.
+
+Animation state changes must reflect actual gameplay state.
+
+Use original or properly licensed visual assets.
+
+---
+
+## 12. PERFORMANCE AND ENGINE QUALITY
+
+### Game loop
+- Separate simulation and rendering responsibilities.
+- Use delta time and controlled physics updates.
+- Avoid blocking operations on the rendering thread.
+- Avoid unnecessary object allocations inside the main loop.
+- Reuse particles and frequently created objects.
+- Avoid excessive texture uploads.
+- Manage OpenGL resources correctly.
+- Handle surface creation, resizing, pause, and resume.
+- Handle device lifecycle events safely.
+
+### Rendering
+- Use efficient sprite batching where practical.
+- Minimize unnecessary draw calls.
+- Avoid excessive overdraw.
+- Use appropriate texture sizes.
+- Release graphics resources when necessary.
+- Support different screen resolutions and aspect ratios.
+
+### Performance targets
+- Aim for 60 FPS on capable devices.
+- Provide adaptive rendering quality.
+- Aim for a practical 30 FPS on constrained devices.
+- Avoid uncontrolled frame-rate drops.
+- Prevent memory leaks and unbounded object growth.
+
+Do not promise identical performance on every Android device.
+
+### Graphics quality
+Where practical, support:
+- Low.
+- Medium.
+- High.
+
+Adjust effects and particle density without changing core gameplay behavior.
+
+---
+
+## 13. ANDROID COMPATIBILITY
+
+Required compatibility:
+- Android 5.0.1 — API 21.
+- Android 5.1.1 — API 22.
+- Android 14 — API 34.
+- Android 15 — API 35.
+- Newer supported Android versions.
+
+Build configuration:
+- minSdk = 21.
+- targetSdk = 36, if supported by the selected build toolchain.
+
+Do not assume that setting minSdk to 21 guarantees compatibility.
+
+Verify:
+- Dependency minimum API requirements.
+- Kotlin and Gradle compatibility.
+- Android Gradle Plugin compatibility.
+- OpenGL ES 2.0 availability.
+- Android lifecycle behavior.
+- Touch input.
+- Storage compatibility.
+- Landscape behavior.
+- Older-device memory limitations.
+
+Avoid dependencies that silently raise the minimum Android version.
+
+If a dependency is incompatible with API 21, choose a compatible alternative or document the limitation.
+
+Test with:
+- API 21 emulator/device where available.
+- API 22 emulator/device where available.
+- A modern Android emulator.
+- A physical Android device if available.
+
+Never report old-device compatibility as verified unless an actual build or runtime test supports that claim.
+
+---
+
+## 14. OFFLINE-FIRST AND LOCAL SAVING
+
+The game is a single-player offline-first experience.
+
+Core gameplay must work without internet access.
+
+Do not require:
+- Account registration.
+- Login.
+- Cloud authentication.
+- Cloud database.
+- Online verification.
+- Remote configuration.
+- Online leaderboards.
+- Multiplayer services.
+
+Store locally:
+- Player progress.
+- Unlocked worlds.
+- Unlocked abilities.
+- High scores.
+- Mission completion.
+- Collected progression items.
+- Settings.
+- Audio preferences.
+- Control preferences.
+
+Use a reliable local persistence solution compatible with API 21.
+
+Requirements:
+- Progress survives app restart.
+- Settings survive app restart.
+- Saving does not block rendering.
+- Interrupted saves are handled safely.
+- Missing or corrupted saves recover gracefully.
+- First launch starts with a sensible default state.
+
+Cloud synchronization, online leaderboards, and multiplayer are outside Version 1.
+
+---
+
+## 15. AUDIO SYSTEM
+
+Design an extensible audio system for:
+- Background music.
+- Environmental sounds.
+- Movement sounds.
+- Jump and landing sounds.
+- Collectible feedback.
+- Ability sounds.
+- UI feedback.
+
+Handle:
+- App pause.
+- App resume.
+- Audio focus where appropriate.
+- Volume settings.
+- Muted state.
+
+Use original or properly licensed audio assets. Do not make the game depend on downloading audio from the internet.
+
+---
+
+## 16. ACCESSIBILITY AND POLISH
+
+Where practical, support:
+- Adjustable audio levels.
+- Readable UI text.
+- Clear visual feedback.
+- Configurable controls.
+- Reduced-motion option for non-essential effects.
+- Color and contrast considerations.
+- Appropriate touch targets for landscape mobile use.
+
+Keep the experience visually beautiful without making gameplay difficult to understand.
+
+---
+
+## 17. IMPLEMENTATION ROADMAP
+
+Implement in phases. Do not attempt to build every system simultaneously.
+
+### PHASE 1 — Native project foundation
+
+Tasks:
+- Create or inspect the Android project.
+- Set application ID and namespace to `com.android.nafijrahaman.tepantor`.
+- Set application label to TEPANTORER MATH.
+- Configure Kotlin and Gradle.
+- Configure landscape orientation.
+- Configure minSdk 21 and targetSdk 36 where supported.
+- Set up Compose navigation and theme.
+- Create GLSurfaceView.
+- Create OpenGL ES 2.0 renderer.
+- Establish game lifecycle.
+- Establish game loop.
+- Establish touch input.
+- Establish screen scaling.
+
+Acceptance criteria:
+- Native Android project builds successfully.
+- Application launches.
+- Application identity is correct.
+- Landscape orientation works.
+- Main menu appears.
+- Game surface renders successfully.
+- Pause/resume does not crash.
+- No WebView or web-based game implementation exists.
+
+### PHASE 2 — First playable Golden Dunes
+
+Tasks:
+- Create player character.
+- Implement forward movement.
+- Implement jumping and gravity.
+- Implement landing and collision detection.
+- Implement terrain.
+- Implement camera movement.
+- Implement basic obstacles.
+- Create a playable test segment.
+
+Acceptance criteria:
+- Player can move and jump.
+- Player lands correctly.
+- Collision detection works.
+- Input is responsive.
+- Game can be played repeatedly.
+- Physics remain consistent across frame rates.
+
+### PHASE 3 — Visual environment
+
+Tasks:
+- Build Golden Dunes scenery.
+- Add layered parallax backgrounds.
+- Add character animation.
+- Add atmospheric lighting.
+- Add environmental particles.
+- Add in-game time transitions.
+- Add weather foundations.
+- Add camera polish.
+
+Acceptance criteria:
+- Environment looks coherent.
+- Parallax movement works.
+- Environmental effects do not obstruct gameplay.
+- Rendering remains stable.
+
+### PHASE 4 — Gameplay systems
+
+Tasks:
+- Endless Journey mode.
+- Reusable procedural segments.
+- Story Mission foundation.
+- Obstacles and hazards.
+- Collectibles.
+- Score and distance.
+- Trick and combo systems.
+- Gliding and energy abilities.
+- Difficulty progression.
+
+Acceptance criteria:
+- Endless mode continues through reusable segments.
+- Segment generation does not cause unbounded memory growth.
+- Mission objectives update from real gameplay events.
+- Collectibles and scoring work.
+- Abilities have actual gameplay effects.
+
+### PHASE 5 — Progression and persistence
+
+Tasks:
+- Player progression.
+- World unlocking.
+- Ability unlocking.
+- Mission completion.
+- Local save system.
+- Local settings persistence.
+- World progression state.
+
+Acceptance criteria:
+- Progress survives app restart.
+- Unlock conditions work.
+- Corrupted saves are handled safely.
+- Game remains fully playable offline.
+
+### PHASE 6 — Additional worlds
+
+After Golden Dunes is stable, implement:
+- Enchanted Wilds.
+- Neon Frontier.
+- Beyond the Horizon.
+
+Each world must have its own environment configuration, visual identity, gameplay variations, and progression requirements.
+
+Do not duplicate the entire game engine for each world.
+
+### PHASE 7 — Optimization and release readiness
+
+Tasks:
+- Profile rendering and memory.
+- Optimize low-end device performance.
+- Verify touch responsiveness.
+- Verify app lifecycle.
+- Verify local saving.
+- Verify offline operation.
+- Verify compatibility.
+- Resolve crashes and major bugs.
+- Prepare release builds.
+
+Acceptance criteria:
+- Debug APK builds successfully.
+- Release APK builds successfully.
+- Android App Bundle builds successfully where supported.
+- No known critical crash remains.
+- Core gameplay works offline.
+- First playable world is ready for real testing.
+- Remaining limitations are documented honestly.
+
+---
+
+## 18. TESTING REQUIREMENTS
+
+Create meaningful tests for game logic wherever practical.
+
+Test:
+- Physics calculations.
+- Jump behavior.
+- Landing conditions.
+- Collision detection.
+- Player state transitions.
+- Trick scoring.
+- Collectible collection.
+- Score calculation.
+- Mission objectives.
+- Progression unlock conditions.
+- Save and restore.
+- Settings persistence.
+- Procedural segment boundaries.
+- Pause/resume behavior.
+
+Manually test:
+- Touch responsiveness.
+- Screen resizing.
+- Landscape orientation.
+- Game restart.
+- Main menu navigation.
+- App backgrounding and resuming.
+- Offline launch and gameplay.
+- Low-end rendering settings.
+
+Do not create tests that simply return success without checking real behavior.
+
+Do not claim tests passed unless they were actually executed.
+
+---
+
+## 19. DEVELOPMENT WORKFLOW
+
+Before implementation:
+
+1. Inspect the existing project and its files.
+2. Identify the Android project structure.
+3. Determine which parts already work.
+4. Check Gradle, Kotlin, Android Gradle Plugin, and dependency compatibility.
+5. Verify the application ID and namespace.
+6. Identify limitations in the current AI Studio environment.
+7. Establish a concise implementation sequence.
+
+If this is a new project, establish the project structure first.
+
+If an existing project is supplied:
+- Preserve working functionality.
+- Do not rewrite everything without justification.
+- Make focused changes.
+- Avoid unnecessary dependencies.
+- Avoid deleting useful files.
+- Explain significant architectural changes.
+
+### Implementation discipline
+
+- Implement one phase at a time.
+- Build and verify after each meaningful phase.
+- Fix compilation errors before expanding scope.
+- Do not leave broken references or placeholder navigation.
+- Do not create fake gameplay functionality.
+- Keep code modular and understandable.
+- Document important engine decisions.
+- Keep asset paths and resource management organized.
+- Maintain a clear list of completed and incomplete features.
+
+If the environment cannot perform a particular test, state that clearly and provide the manual verification steps.
+
+---
+
+## 20. PROJECT DOCUMENTATION
+
+Maintain useful project documentation.
+
+Create or update:
+- README.md
+- GAME_DESIGN.md
+- ARCHITECTURE.md
+- BUILD_AND_RUN.md
+- TESTING.md
+- ASSET_GUIDE.md
+
+Document:
+- Project identity.
+- Build requirements.
+- Android compatibility.
+- Game-engine architecture.
+- Controls.
+- Gameplay systems.
+- Asset organization.
+- Local save behavior.
+- Known limitations.
+- How to build and run in Android Studio.
+
+Do not write documentation that claims unimplemented features already exist.
+
+---
+
+## 21. FINAL REPORT
+
+At the end of each implementation phase, report:
+
+1. What was implemented.
+2. Which files were created or changed.
+3. Which features are functional.
+4. Which build commands were executed.
+5. Which tests were executed.
+6. Which tests passed or failed.
+7. Known issues.
+8. Features still incomplete.
+9. Recommended next phase.
+
+At final delivery, provide:
+- Project build status.
+- Debug APK location if generated.
+- Release APK location if generated.
+- AAB location if generated.
+- Tested Android API levels.
+- Actual test results.
+- Remaining limitations.
+
+Never fabricate file paths, test results, or successful builds.
+
+---
+
+## 22. FINAL DEVELOPMENT PRIORITIES
+
+When trade-offs are necessary, prioritize in this order:
+
+1. Correct application identity and native Android architecture.
+2. Stable game lifecycle.
+3. Responsive input.
+4. Reliable movement and physics.
+5. Collision correctness.
+6. Smooth rendering.
+7. A complete and enjoyable Golden Dunes experience.
+8. Reliable offline saving.
+9. Additional gameplay systems.
+10. Additional worlds and visual enhancements.
+
+Do not sacrifice stable gameplay for decorative effects.
+
+Do not sacrifice Android 5.x compatibility without explaining the reason.
+
+Do not expand the scope before the current phase works.
+
+## FINAL INSTRUCTION
+
+Build **TEPANTORER MATH (তেপান্তরের মাঠ)** as a genuine native Android 2D adventure game.
+
+The application ID must remain exactly:
+
+`com.android.nafijrahaman.tepantor`
+
+The application must be offline-first, landscape-only, and designed for Android 5.0.1 and newer.
+
+Use Kotlin, Jetpack Compose for application UI, and GLSurfaceView with OpenGL ES 2.0 for the dedicated game-rendering layer.
+
+Start by inspecting or establishing the native Android project. Then implement Phase 1, build it, verify it, and report the results before moving forward.
+
+**Build a real game, not a web wrapper, not a static mockup, and not a collection of non-functional screens.**

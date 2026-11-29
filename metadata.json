@@ -1,0 +1,6 @@
+{
+  "name": "TEPANTORER MATH",
+  "description": "TEPANTORER MATH (তেপান্তরের মাঠ) — Native Android 2D atmospheric adventure runner built with Kotlin, Jetpack Compose, and OpenGL ES 2.0.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

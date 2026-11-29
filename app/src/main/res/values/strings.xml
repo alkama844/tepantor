@@ -1,0 +1,116 @@
+<resources>
+    <string name="app_name">TEPANTORER MATH</string>
+    <string name="app_english_name">TEPANTORER MATH</string>
+    <string name="app_bengali_name">তেপান্তরের মাঠ</string>
+
+    <!-- Main Menu -->
+    <string name="menu_play_endless">PLAY</string>
+    <string name="menu_story_missions">STORY</string>
+    <string name="menu_worlds">WORLDS</string>
+    <string name="menu_progress">PROGRESS</string>
+    <string name="menu_settings">SETTINGS</string>
+
+    <!-- HUD -->
+    <string name="hud_score">SCORE</string>
+    <string name="hud_distance">DISTANCE</string>
+    <string name="hud_pause_cd">Pause game</string>
+    <string name="hud_boost_cd">Activate energy boost</string>
+    <string name="hud_first_jump_hint">Tap to jump</string>
+    <string name="hud_surge">SURGE</string>
+    <string name="hud_surging">SURGING</string>
+    <string name="hud_world_unlocked">WORLD UNLOCKED: %1$s</string>
+
+    <!-- Pause & Results -->
+    <string name="pause_title">PAUSED</string>
+    <string name="pause_resume">RESUME</string>
+    <string name="pause_restart">RESTART</string>
+    <string name="pause_settings">SETTINGS</string>
+    <string name="pause_main_menu">MAIN MENU</string>
+    <string name="result_journey_ended">RUN COMPLETE</string>
+    <string name="result_mission_complete">CHAPTER COMPLETE</string>
+    <string name="result_new_record">NEW RECORD</string>
+    <string name="result_retry">PLAY AGAIN</string>
+    <string name="result_continue">NEXT CHAPTER</string>
+    <string name="result_main_menu">MAIN MENU</string>
+    <string name="result_fragments">FRAGMENTS</string>
+    <string name="result_flips">FLIPS</string>
+    <string name="result_ability_unlocked">Unlocked: %1$s</string>
+    <string name="result_world_unlocked">World Unlocked: %1$s</string>
+
+    <!-- Worlds -->
+    <string name="worlds_title">WORLDS</string>
+    <string name="worlds_best_run">BEST RUN: %1$dm</string>
+    <string name="worlds_unlocked_count">%1$d / 4 UNLOCKED</string>
+    <string name="worlds_card_badge">WORLD %1$d • %2$s</string>
+    <string name="worlds_best_score">BEST: %1$d</string>
+    <string name="worlds_best_dist">RUN: %1$dm</string>
+    <string name="worlds_active">SELECTED</string>
+    <string name="worlds_preview">SELECT</string>
+    <string name="worlds_play">PLAY</string>
+    <string name="worlds_locked_cd">Locked world</string>
+
+    <!-- Story -->
+    <string name="story_title">STORY</string>
+    <string name="story_completed_count">%1$d / %2$d COMPLETE</string>
+    <string name="story_chapter_prefix">CH. %1$d • %2$s</string>
+    <string name="story_reward_prefix">Reward: %1$s</string>
+    <string name="story_start">START</string>
+    <string name="story_replay">REPLAY</string>
+    <string name="story_locked">LOCKED</string>
+
+    <!-- Progress -->
+    <string name="progress_title">PROGRESS</string>
+    <string name="progress_best_run">BEST RUN</string>
+    <string name="progress_total_distance">LIFETIME</string>
+    <string name="progress_fragments">FRAGMENTS</string>
+    <string name="progress_artifacts">ARTIFACTS</string>
+    <string name="progress_flips">FLIPS</string>
+    <string name="progress_best_combo">COMBO</string>
+    <string name="progress_abilities_title">ABILITIES</string>
+    <string name="progress_worlds_title">WORLD RECORDS</string>
+    <string name="progress_high_score">Score: %1$d</string>
+    <string name="progress_world_best_run">Best Run: %1$dm</string>
+
+    <!-- Settings -->
+    <string name="settings_title">SETTINGS</string>
+    <string name="settings_language">LANGUAGE</string>
+    <string name="settings_graphics">GRAPHICS</string>
+    <string name="settings_controls">CONTROLS</string>
+    <string name="settings_accessibility">ACCESSIBILITY</string>
+    <string name="settings_audio">AUDIO</string>
+    <string name="settings_reset_save">RESET SAVE</string>
+    <string name="settings_quality_low">Low</string>
+    <string name="settings_quality_medium">Medium</string>
+    <string name="settings_quality_high">High</string>
+    <string name="settings_control_one_touch">One-Touch</string>
+    <string name="settings_control_dual_zone">Dual-Zone</string>
+    <string name="settings_control_one_touch_desc">Tap to jump. Hold in air to flip or glide. Swipe right to boost.</string>
+    <string name="settings_control_dual_zone_desc">Right side jumps and glides. Left side performs aerial flips.</string>
+    <string name="settings_reduced_motion">Reduced Motion</string>
+    <string name="settings_reduced_motion_desc">Softens camera shake and storm flashes</string>
+    <string name="settings_high_contrast">High-Contrast HUD</string>
+    <string name="settings_high_contrast_desc">Darkens HUD chips for easier reading</string>
+    <string name="settings_jump_hint">First-Jump Hint</string>
+    <string name="settings_jump_hint_desc">Shows a brief prompt before your first jump</string>
+    <string name="settings_mute_all">Mute All</string>
+    <string name="settings_mute_all_desc">Silences music, ambience, and effects</string>
+    <string name="settings_vol_master">Master</string>
+    <string name="settings_vol_music">Music</string>
+    <string name="settings_vol_ambience">Ambience</string>
+    <string name="settings_vol_wildlife">Wildlife</string>
+    <string name="settings_vol_weather">Weather</string>
+    <string name="settings_vol_sfx">Effects</string>
+
+    <!-- Dialogs -->
+    <string name="controls_guide_title">CONTROLS</string>
+    <string name="controls_guide_line_1">• Tap anywhere to jump. Hold briefly for a higher arc.</string>
+    <string name="controls_guide_line_2">• Hold while airborne to flip or glide once unlocked.</string>
+    <string name="controls_guide_line_3">• Swipe right or tap Surge when charged to boost ahead.</string>
+    <string name="controls_guide_line_4">• In Dual-Zone mode, use the right side to jump and the left side to flip.</string>
+    <string name="dialog_done">DONE</string>
+    <string name="dialog_reset_title">Reset Local Progress?</string>
+    <string name="dialog_reset_body">Clears saved scores, unlocked worlds, chapters, and abilities on this device. Settings stay unchanged.</string>
+    <string name="dialog_reset_confirm">RESET</string>
+    <string name="dialog_cancel">CANCEL</string>
+    <string name="back_cd">Navigate back</string>
+</resources>
