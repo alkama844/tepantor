@@ -256,4 +256,34 @@ class PersistenceAndProgressionTest {
         assertEquals(0, recoveredDefault.totalDistanceMeters)
         assertEquals(setOf(WorldId.GOLDEN_DUNES), recoveredDefault.unlockedWorldIds)
     }
+
+    @Test
+    fun `four redesigned worlds preserve ids, bilingual titles, vista drawables, and auto graphics persistence`() {
+        val worlds = com.android.nafijrahaman.tepantor.data.models.WorldCatalog.worlds
+        assertEquals(4, worlds.size)
+        assertEquals("Golden Dunes", worlds[0].englishName)
+        assertEquals("Emerald Forest", worlds[1].englishName)
+        assertEquals("Frozen Peaks", worlds[2].englishName)
+        assertEquals("Forgotten Kingdom", worlds[3].englishName)
+        assertEquals("সোনালী প্রান্তর", worlds[0].bengaliName)
+        assertEquals("পান্না অরণ্য", worlds[1].bengaliName)
+        assertEquals("তুষার শিখর", worlds[2].bengaliName)
+        assertEquals("বিস্মৃত রাজ্য", worlds[3].bengaliName)
+
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        worlds.forEach { w ->
+            assertTrue("World ${w.englishName} must reference a valid drawable vista", w.artworkResId != 0)
+            assertTrue(
+                "Drawable resource for ${w.englishName} must resolve",
+                context.resources.getResourceEntryName(w.artworkResId).startsWith("img_vista_")
+            )
+        }
+
+        val dir = tempFolder.newFolder("auto_quality_roundtrip")
+        val store = AtomicJsonStore(dir)
+        assertEquals("Fresh settings should default to AUTO graphics", GraphicsQuality.AUTO, store.loadSettings().graphicsQuality)
+        assertTrue(store.saveSettings(GameSettings(graphicsQuality = GraphicsQuality.AUTO)))
+        assertEquals(GraphicsQuality.AUTO, store.loadSettings().graphicsQuality)
+    }
 }
+

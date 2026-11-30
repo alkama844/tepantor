@@ -8,14 +8,17 @@ import com.android.nafijrahaman.tepantor.game.entities.LandmarkEntity
 import com.android.nafijrahaman.tepantor.game.entities.LandmarkKind
 import com.android.nafijrahaman.tepantor.game.entities.ObstacleEntity
 import com.android.nafijrahaman.tepantor.game.entities.ObstacleKind
+import com.android.nafijrahaman.tepantor.game.powers.MagicalPowerType
+import com.android.nafijrahaman.tepantor.game.world.DifficultyProgression
 import com.android.nafijrahaman.tepantor.game.world.TerrainSystem
 import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Reusable procedural level segment generator tuned for relaxed, scenic adventure pacing.
- * Synchronizes obstacle spacing, chasm widths, and smoothly traversable rock formations
- * with the calmer movement speed so every jump, climb, and glide feels natural and fair.
+ * Reusable procedural level segment generator for TEPANTORER MATH Version 2.
+ * Produces rich world-specific obstacles (jumpable, slide-under, terrain hazards, dynamic hazards),
+ * traversable rock ridges, elevated paths, and well-spaced Bengali folklore magical powers,
+ * always enforcing fair speed-scaled spacing and zero unbounded pool growth.
  */
 class SegmentGenerator(
     private val terrain: TerrainSystem,
@@ -27,14 +30,18 @@ class SegmentGenerator(
         private set
 
     private var segmentIndex: Int = 0
+    private var segmentsSinceLastPower: Int = 0
+    private var lastPowerType: MagicalPowerType? = null
     private var rng: Random = Random(1089)
     private var world: WorldConfig? = null
 
     fun reset(worldConfig: WorldConfig, seed: Long = 1089L) {
         world = worldConfig
         rng = Random(seed)
-        generatedUntilX = 28f // Calm, welcoming opening expanse to enjoy the horizon
+        generatedUntilX = 28f
         segmentIndex = 0
+        segmentsSinceLastPower = 0
+        lastPowerType = null
         for (o in obstacles) o.active = false
         for (c in collectibles) c.active = false
         for (l in landmarks) l.active = false
@@ -43,11 +50,24 @@ class SegmentGenerator(
         spawnCollectibleArc(worldConfig.id, startX = 16f, count = 4, spacing = 1.65f, arcHeight = 0.85f)
     }
 
-    fun ensureAhead(cameraRightX: Float, difficulty: Float, attractMode: Boolean) {
+    /**
+     * Switches upcoming procedural generation seamlessly to [nextWorld] during mid-run transitions
+     * without clearing active ahead entities or resetting [generatedUntilX].
+     */
+    fun setActiveWorld(nextWorld: WorldConfig) {
+        world = nextWorld
+    }
+
+    fun ensureAhead(
+        cameraRightX: Float,
+        difficulty: Float,
+        attractMode: Boolean,
+        currentSpeed: Float = 4.5f
+    ) {
         val currentWorld = world ?: return
-        val targetX = cameraRightX + 28f
+        val targetX = cameraRightX + 30f
         while (generatedUntilX < targetX) {
-            generateNextSegment(currentWorld, difficulty.coerceIn(0f, 1f), attractMode)
+            generateNextSegment(currentWorld, difficulty.coerceIn(0f, 1f), attractMode, currentSpeed)
         }
     }
 
@@ -70,10 +90,17 @@ class SegmentGenerator(
         }
     }
 
-    private fun generateNextSegment(worldConfig: WorldConfig, difficulty: Float, attractMode: Boolean) {
+    private fun generateNextSegment(
+        worldConfig: WorldConfig,
+        difficulty: Float,
+        attractMode: Boolean,
+        currentSpeed: Float
+    ) {
         val startX = generatedUntilX
-        val segmentLength = 26f + rng.nextFloat() * 12f
+        val minSpacing = DifficultyProgression.computeMinObstacleSpacing(currentSpeed, difficulty)
+        val segmentLength = maxOf(26f + rng.nextFloat() * 11f, minSpacing * 2.15f)
         segmentIndex++
+        segmentsSinceLastPower++
 
         // Atmospheric ruin/landmark in scenic intervals
         if (segmentIndex % 2 == 0) {
@@ -84,7 +111,6 @@ class SegmentGenerator(
         }
 
         if (attractMode) {
-            // Even in attract mode, include gentle traversable rock ridges to showcase landscape depth
             if (segmentIndex % 2 == 1) {
                 terrain.spawnRockFormation(
                     startX = startX + 8f,
@@ -100,33 +126,36 @@ class SegmentGenerator(
         }
 
         val patternRoll = rng.nextFloat()
-        val gapChance = (worldConfig.gapFrequency + difficulty * 0.08f).coerceIn(0.11f, 0.28f)
+        val gapChance = (worldConfig.gapFrequency + difficulty * 0.08f).coerceIn(0.11f, 0.27f)
 
         when {
             // Pattern A: Scenic valley leap across a fair chasm + optional upper bridge
             patternRoll < gapChance -> {
                 val gapStart = startX + 8.5f
-                // Tuned to calmer speed (4.3–8.8 m/s): always comfortably jumpable
-                val gapWidth = (1.9f + difficulty * 1.05f + rng.nextFloat() * 0.45f).coerceIn(1.9f, 3.4f)
+                val gapWidth = (1.9f + difficulty * 1.15f + rng.nextFloat() * 0.45f).coerceIn(1.9f, 3.6f)
                 val gapEnd = gapStart + gapWidth
                 terrain.spawnGap(gapStart, gapEnd)
 
                 spawnCollectibleArc(worldConfig.id, gapStart - 0.5f, count = 4, spacing = (gapWidth + 1.0f) / 3.5f, arcHeight = 1.65f)
 
-                if (rng.nextFloat() < 0.48f) {
-                    val platStart = gapEnd + 2.6f
+                if (rng.nextFloat() < 0.50f) {
+                    val platStart = gapEnd + 2.8f
                     val platEnd = platStart + 6.8f
                     val platY = terrain.getBaseHeightAt((platStart + platEnd) * 0.5f) + 2.15f
                     terrain.spawnPlatform(platStart, platEnd, platY)
-                    spawnCollectible(CollectibleKind.ANCIENT_ARTIFACT, (platStart + platEnd) * 0.5f, platY + 0.85f)
+                    if (shouldSpawnPower(difficulty)) {
+                        spawnMagicalPower((platStart + platEnd) * 0.5f, platY + 0.92f)
+                    } else {
+                        spawnCollectible(CollectibleKind.ANCIENT_ARTIFACT, (platStart + platEnd) * 0.5f, platY + 0.85f)
+                    }
                     spawnCollectible(primaryCollectible(worldConfig.id), platStart + 1.4f, platY + 0.70f)
                     spawnCollectible(primaryCollectible(worldConfig.id), platEnd - 1.4f, platY + 0.70f)
                 }
-                generatedUntilX = maxOf(startX + segmentLength, gapEnd + 13.5f)
+                generatedUntilX = maxOf(startX + segmentLength, gapEnd + minSpacing + 3.5f)
             }
 
             // Pattern B: Traversable rock formation ridge (smooth climb -> flat top -> smooth descent)
-            patternRoll < gapChance + 0.24f -> {
+            patternRoll < gapChance + 0.22f -> {
                 val rfStart = startX + 5.5f
                 val isLarge = rng.nextBoolean()
                 val rampUp = if (isLarge) 3.4f + rng.nextFloat() * 1.0f else 2.0f + rng.nextFloat() * 0.6f
@@ -135,43 +164,23 @@ class SegmentGenerator(
                 val height = if (isLarge) 1.20f + rng.nextFloat() * 0.55f else 0.65f + rng.nextFloat() * 0.35f
 
                 val formation = terrain.spawnRockFormation(rfStart, rampUp, plateau, rampDown, height)
-                // Trail collectibles smoothly up the slope and across the plateau
                 val arcCount = 5
                 val span = (formation.endX - formation.startX - 1.5f).coerceAtLeast(3.5f)
                 val step = span / (arcCount - 1)
                 for (i in 0 until arcCount) {
                     val cx = formation.startX + 0.75f + i * step
                     val cy = terrain.getSurfaceHeightAt(cx) + 0.78f
-                    spawnCollectible(primaryCollectible(worldConfig.id), cx, cy)
-                }
-
-                // Optionally follow with a second consecutive small rock formation
-                if (rng.nextFloat() < 0.45f) {
-                    val secondStart = formation.endX + 2.4f
-                    if (secondStart + 7.5f < startX + segmentLength + 6f) {
-                        val f2 = terrain.spawnRockFormation(
-                            startX = secondStart,
-                            rampUpWidth = 2.0f,
-                            plateauWidth = 2.6f,
-                            rampDownWidth = 2.4f,
-                            height = 0.78f + rng.nextFloat() * 0.35f
-                        )
-                        spawnCollectible(
-                            if (segmentIndex % 3 == 0) CollectibleKind.ANCIENT_ARTIFACT else primaryCollectible(worldConfig.id),
-                            (f2.plateauStartX + f2.plateauEndX) * 0.5f,
-                            terrain.getSurfaceHeightAt((f2.plateauStartX + f2.plateauEndX) * 0.5f) + 0.95f
-                        )
-                        generatedUntilX = maxOf(startX + segmentLength, f2.endX + 7.5f)
+                    if (i == 2 && shouldSpawnPower(difficulty)) {
+                        spawnMagicalPower(cx, cy + 0.25f)
                     } else {
-                        generatedUntilX = maxOf(startX + segmentLength, formation.endX + 7.0f)
+                        spawnCollectible(primaryCollectible(worldConfig.id), cx, cy)
                     }
-                } else {
-                    generatedUntilX = maxOf(startX + segmentLength, formation.endX + 7.0f)
                 }
+                generatedUntilX = maxOf(startX + segmentLength, formation.endX + 7.5f)
             }
 
-            // Pattern C: Elevated hidden bridge + spacious ground route
-            patternRoll < gapChance + 0.44f -> {
+            // Pattern C: Elevated hidden bridge + biome-specific ground or slide-under route
+            patternRoll < gapChance + 0.42f -> {
                 val platStart = startX + 6.5f
                 val platLen = 7.8f
                 val platEnd = platStart + platLen
@@ -181,36 +190,59 @@ class SegmentGenerator(
 
                 for (i in 0 until 4) {
                     val cx = platStart + 1.1f + i * 1.80f
-                    val kind = if (i == 2 && segmentIndex % 3 == 0) CollectibleKind.ANCIENT_ARTIFACT else primaryCollectible(worldConfig.id)
-                    spawnCollectible(kind, cx, platY + 0.80f)
+                    if (i == 2 && shouldSpawnPower(difficulty)) {
+                        spawnMagicalPower(cx, platY + 0.90f)
+                    } else {
+                        val kind = if (i == 2 && segmentIndex % 3 == 0) CollectibleKind.ANCIENT_ARTIFACT else primaryCollectible(worldConfig.id)
+                        spawnCollectible(kind, cx, platY + 0.80f)
+                    }
                 }
-                if (difficulty > 0.14f || rng.nextFloat() < 0.50f) {
+                if (difficulty > 0.10f || rng.nextFloat() < 0.55f) {
                     val obsX = platStart + platLen * 0.52f
-                    spawnGroundObstacle(worldConfig.id, obsX, difficulty)
+                    spawnBiomeObstacle(worldConfig.id, obsX, difficulty)
                 }
                 generatedUntilX = startX + segmentLength
             }
 
-            // Pattern D: Generously spaced ground obstacle + guiding arc
-            patternRoll < gapChance + 0.72f -> {
-                val obs1X = startX + 8.8f
-                spawnGroundObstacle(worldConfig.id, obs1X, difficulty)
-                spawnCollectibleArc(worldConfig.id, obs1X - 1.5f, count = 3, spacing = 1.5f, arcHeight = 1.65f)
+            // Pattern D: Fairly spaced multi-category biome obstacle sequence (Jumpable / Slide-under / Dynamic)
+            patternRoll < gapChance + 0.78f -> {
+                val obs1X = startX + 8.5f
+                val spawnedSlideFirst = supportsSlideUnder(worldConfig.id) && rng.nextFloat() < 0.34f
+                if (spawnedSlideFirst) {
+                    spawnSlideUnderObstacle(worldConfig.id, obs1X)
+                    // Low collectible trail guiding the player to slide cleanly beneath
+                    spawnLowCollectibleLine(worldConfig.id, obs1X - 1.4f, count = 3, spacing = 1.4f)
+                } else {
+                    spawnBiomeObstacle(worldConfig.id, obs1X, difficulty)
+                    spawnCollectibleArc(worldConfig.id, obs1X - 1.5f, count = 3, spacing = 1.5f, arcHeight = 1.65f)
+                }
 
-                if (difficulty > 0.22f && rng.nextFloat() < worldConfig.hazardDensity + difficulty * 0.14f) {
-                    val obs2X = obs1X + 14.0f + rng.nextFloat() * 4.5f
-                    if (obs2X < startX + segmentLength - 4.0f) {
-                        if (difficulty > 0.38f && rng.nextFloat() < 0.35f) {
-                            spawnMovingHazard(worldConfig.id, obs2X)
-                        } else {
-                            spawnGroundObstacle(worldConfig.id, obs2X, difficulty)
+                val obs2X = obs1X + minSpacing + rng.nextFloat() * 3.5f
+                if (obs2X < startX + segmentLength - 4.0f &&
+                    (difficulty > 0.14f || rng.nextFloat() < worldConfig.hazardDensity + 0.25f)
+                ) {
+                    val dynChance = DifficultyProgression.computeDynamicHazardChance(difficulty)
+                    when {
+                        rng.nextFloat() < dynChance -> spawnDynamicObstacle(worldConfig.id, obs2X, currentSpeed)
+                        supportsSlideUnder(worldConfig.id) && !spawnedSlideFirst && rng.nextFloat() < 0.40f -> {
+                            spawnSlideUnderObstacle(worldConfig.id, obs2X)
+                            spawnLowCollectibleLine(worldConfig.id, obs2X - 1.3f, count = 3, spacing = 1.3f)
                         }
+                        else -> spawnBiomeObstacle(worldConfig.id, obs2X, difficulty)
+                    }
+                }
+
+                // Offer a clear magical power orb safely between or past hazards
+                if (shouldSpawnPower(difficulty)) {
+                    val powerX = obs1X + minSpacing * 0.52f
+                    if (!terrain.isInsideGap(powerX)) {
+                        spawnMagicalPower(powerX, terrain.getSurfaceHeightAt(powerX) + 1.25f)
                     }
                 }
                 generatedUntilX = startX + segmentLength
             }
 
-            // Pattern E: Peaceful open scenic valley stretch (zero hazards — enjoy the landscape & eagle!)
+            // Pattern E: Scenic vista stretch with gentle collectible wave + guaranteed magical power opportunity
             else -> {
                 val lineStart = startX + 5.0f
                 for (i in 0 until 5) {
@@ -218,36 +250,208 @@ class SegmentGenerator(
                     val cy = terrain.getSurfaceHeightAt(cx) + 0.80f + sin(i * 0.65f) * 0.42f
                     spawnCollectible(primaryCollectible(worldConfig.id), cx, cy)
                 }
-                if (segmentIndex % 4 == 0) {
-                    val ax = startX + segmentLength * 0.72f
-                    spawnCollectible(CollectibleKind.ANCIENT_ARTIFACT, ax, terrain.getSurfaceHeightAt(ax) + 2.1f)
+                val bonusX = startX + segmentLength * 0.72f
+                if (shouldSpawnPower(difficulty, guaranteedAfter = 3)) {
+                    spawnMagicalPower(bonusX, terrain.getSurfaceHeightAt(bonusX) + 1.45f)
+                } else if (segmentIndex % 3 == 0) {
+                    spawnCollectible(CollectibleKind.ANCIENT_ARTIFACT, bonusX, terrain.getSurfaceHeightAt(bonusX) + 2.0f)
                 }
                 generatedUntilX = startX + segmentLength
             }
         }
     }
 
-    private fun spawnGroundObstacle(worldId: WorldId, x: Float, difficulty: Float) {
+    private fun shouldSpawnPower(difficulty: Float, guaranteedAfter: Int = 5): Boolean {
+        if (segmentsSinceLastPower < 2) return false
+        if (segmentsSinceLastPower >= guaranteedAfter) return true
+        return rng.nextFloat() < DifficultyProgression.computePowerSpawnChance(difficulty)
+    }
+
+    private fun spawnMagicalPower(x: Float, y: Float) {
+        val types = MagicalPowerType.entries
+        var chosen = types[rng.nextInt(types.size)]
+        if (chosen == lastPowerType && types.size > 1) {
+            chosen = types[(chosen.ordinal + 1 + rng.nextInt(types.size - 1)) % types.size]
+        }
+        lastPowerType = chosen
+        segmentsSinceLastPower = 0
+        val slot = collectibles.firstOrNull { !it.active } ?: collectibles.minBy { it.x }
+        slot.spawn(CollectibleKind.MAGICAL_POWER, x, y, powerType = chosen)
+    }
+
+    private fun supportsSlideUnder(worldId: WorldId): Boolean = when (worldId) {
+        WorldId.ENCHANTED_WILDS, WorldId.NEON_FRONTIER, WorldId.BEYOND_HORIZON -> true
+        WorldId.GOLDEN_DUNES -> false
+    }
+
+    private fun spawnSlideUnderObstacle(worldId: WorldId, x: Float) {
         val groundY = terrain.getSurfaceHeightAt(x)
         val kind = when (worldId) {
-            WorldId.GOLDEN_DUNES -> if (rng.nextBoolean()) ObstacleKind.DESERT_ROCK else ObstacleKind.RUIN_PILLAR
-            WorldId.ENCHANTED_WILDS -> if (rng.nextBoolean()) ObstacleKind.CRYSTAL_SPIKE else ObstacleKind.RUIN_PILLAR
-            WorldId.NEON_FRONTIER -> if (rng.nextBoolean()) ObstacleKind.ENERGY_BARRIER else ObstacleKind.HOVER_DRONE
-            WorldId.BEYOND_HORIZON -> when (rng.nextInt(3)) {
-                0 -> ObstacleKind.CRYSTAL_SPIKE
-                1 -> ObstacleKind.ENERGY_BARRIER
-                else -> ObstacleKind.RUIN_PILLAR
+            WorldId.ENCHANTED_WILDS -> if (rng.nextBoolean()) ObstacleKind.HANGING_VINE else ObstacleKind.LOW_BRANCH
+            WorldId.NEON_FRONTIER -> ObstacleKind.FROZEN_BRANCH
+            WorldId.BEYOND_HORIZON -> ObstacleKind.LOW_STONE_ARCH
+            WorldId.GOLDEN_DUNES -> ObstacleKind.FALLEN_BRANCH
+        }
+        val slot = obstacles.firstOrNull { !it.active } ?: obstacles.minBy { it.x }
+        // Overhead clearance of 0.86m: standing player (1.32m) hits it, sliding player (0.66m) clears cleanly!
+        slot.spawn(
+            kind = kind,
+            x = x,
+            y = groundY + 0.86f,
+            width = 1.65f,
+            height = 0.82f,
+            breakable = true,
+            groundY = groundY
+        )
+    }
+
+    private fun spawnDynamicObstacle(worldId: WorldId, x: Float, currentSpeed: Float) {
+        val groundY = terrain.getSurfaceHeightAt(x)
+        val slot = obstacles.firstOrNull { !it.active } ?: obstacles.minBy { it.x }
+        when (worldId) {
+            WorldId.NEON_FRONTIER -> {
+                // Falling icicle suspended above trail; drops with clear telegraph as player approaches
+                slot.spawn(
+                    kind = ObstacleKind.FALLING_ICICLE,
+                    x = x,
+                    y = groundY + 3.8f,
+                    width = 0.62f,
+                    height = 1.15f,
+                    breakable = true,
+                    vx = 0f,
+                    vy = 0f,
+                    triggerDistance = maxOf(9.5f, currentSpeed * 1.45f),
+                    groundY = groundY
+                )
+            }
+            WorldId.BEYOND_HORIZON -> {
+                if (rng.nextBoolean()) {
+                    // Falling masonry stone
+                    slot.spawn(
+                        kind = ObstacleKind.FALLING_STONE,
+                        x = x,
+                        y = groundY + 3.9f,
+                        width = 0.92f,
+                        height = 0.92f,
+                        breakable = true,
+                        vx = 0f,
+                        vy = 0f,
+                        triggerDistance = maxOf(9.5f, currentSpeed * 1.45f),
+                        groundY = groundY
+                    )
+                } else {
+                    // Rolling ancient stone sphere rolling gently leftward down the trail
+                    slot.spawn(
+                        kind = ObstacleKind.ROLLING_STONE,
+                        x = x,
+                        y = groundY,
+                        width = 0.92f,
+                        height = 0.92f,
+                        breakable = true,
+                        vx = -(2.1f + rng.nextFloat() * 1.1f),
+                        vy = 0f,
+                        triggerDistance = maxOf(13.5f, currentSpeed * 2.0f),
+                        groundY = groundY
+                    )
+                }
+            }
+            WorldId.GOLDEN_DUNES -> {
+                // Rolling desert boulder
+                slot.spawn(
+                    kind = ObstacleKind.ROLLING_STONE,
+                    x = x,
+                    y = groundY,
+                    width = 0.88f,
+                    height = 0.88f,
+                    breakable = true,
+                    vx = -(1.9f + rng.nextFloat() * 0.9f),
+                    vy = 0f,
+                    triggerDistance = maxOf(13.0f, currentSpeed * 1.9f),
+                    groundY = groundY
+                )
+            }
+            WorldId.ENCHANTED_WILDS -> {
+                // Falling heavy forest branch
+                slot.spawn(
+                    kind = ObstacleKind.FALLING_STONE,
+                    x = x,
+                    y = groundY + 3.6f,
+                    width = 0.95f,
+                    height = 0.72f,
+                    breakable = true,
+                    vx = 0f,
+                    vy = 0f,
+                    triggerDistance = maxOf(9.2f, currentSpeed * 1.4f),
+                    groundY = groundY
+                )
             }
         }
-        val height = when (kind) {
-            ObstacleKind.DESERT_ROCK -> 0.74f + rng.nextFloat() * 0.22f
-            ObstacleKind.RUIN_PILLAR -> 1.00f + difficulty * 0.18f
-            ObstacleKind.CRYSTAL_SPIKE -> 0.92f + rng.nextFloat() * 0.20f
-            ObstacleKind.ENERGY_BARRIER -> 1.05f
-            ObstacleKind.HOVER_DRONE -> 0.72f
+    }
+
+    private fun spawnBiomeObstacle(worldId: WorldId, x: Float, difficulty: Float) {
+        val groundY = terrain.getSurfaceHeightAt(x)
+        val kind = when (worldId) {
+            WorldId.GOLDEN_DUNES -> if (rng.nextFloat() < 0.12f) {
+                ObstacleKind.HAZARD_SNAKE
+            } else when (rng.nextInt(6)) {
+                0 -> ObstacleKind.DESERT_ROCK
+                1 -> ObstacleKind.LARGE_BOULDER
+                2 -> ObstacleKind.FALLEN_BRANCH
+                3 -> ObstacleKind.THORN_BUSH
+                4 -> ObstacleKind.SAND_PIT
+                else -> ObstacleKind.SANDSTONE_STRUCTURE
+            }
+            WorldId.ENCHANTED_WILDS -> if (rng.nextFloat() < 0.12f) {
+                ObstacleKind.HAZARD_SNAKE
+            } else when (rng.nextInt(6)) {
+                0 -> ObstacleKind.TREE_TRUNK
+                1 -> ObstacleKind.FALLEN_TREE
+                2 -> ObstacleKind.EXPOSED_ROOTS
+                3 -> ObstacleKind.THORNY_PLANT
+                4 -> ObstacleKind.GIANT_MUSHROOM
+                else -> ObstacleKind.RUIN_PILLAR
+            }
+            WorldId.NEON_FRONTIER -> when (rng.nextInt(5)) {
+                0 -> ObstacleKind.ICE_FORMATION
+                1 -> ObstacleKind.SNOW_BOULDER
+                2 -> ObstacleKind.SLIPPERY_ICE_PATCH
+                3 -> ObstacleKind.CRYSTAL_SPIKE
+                else -> ObstacleKind.ENERGY_BARRIER
+            }
+            WorldId.BEYOND_HORIZON -> when (rng.nextInt(5)) {
+                0 -> ObstacleKind.RUIN_PILLAR
+                1 -> ObstacleKind.COLLAPSED_WALL
+                2 -> ObstacleKind.MAGICAL_HAZARD
+                3 -> ObstacleKind.CRYSTAL_SPIKE
+                else -> ObstacleKind.HOVER_DRONE
+            }
         }
-        val width = if (kind == ObstacleKind.DESERT_ROCK) 1.08f else 0.74f
-        val yOffset = if (kind == ObstacleKind.HOVER_DRONE) 1.18f else 0f
+
+        val (width, height, yOffset) = when (kind) {
+            ObstacleKind.DESERT_ROCK -> Triple(1.08f, 0.74f + rng.nextFloat() * 0.22f, 0f)
+            ObstacleKind.LARGE_BOULDER -> Triple(1.55f, 1.12f + difficulty * 0.16f, 0f)
+            ObstacleKind.FALLEN_BRANCH -> Triple(1.35f, 0.56f, 0f)
+            ObstacleKind.THORN_BUSH -> Triple(1.05f, 0.78f, 0f)
+            ObstacleKind.SAND_PIT -> Triple(2.85f, 0.22f, -0.06f)
+            ObstacleKind.SANDSTONE_STRUCTURE -> Triple(1.22f, 1.08f + difficulty * 0.18f, 0f)
+            ObstacleKind.TREE_TRUNK -> Triple(1.15f, 0.92f + rng.nextFloat() * 0.22f, 0f)
+            ObstacleKind.FALLEN_TREE -> Triple(1.85f, 0.84f, 0f)
+            ObstacleKind.EXPOSED_ROOTS -> Triple(1.25f, 0.54f, 0f)
+            ObstacleKind.THORNY_PLANT -> Triple(0.98f, 0.86f, 0f)
+            ObstacleKind.GIANT_MUSHROOM -> Triple(1.18f, 0.78f, 0f)
+            ObstacleKind.ICE_FORMATION -> Triple(0.95f, 1.05f + rng.nextFloat() * 0.20f, 0f)
+            ObstacleKind.SNOW_BOULDER -> Triple(1.28f, 0.88f, 0f)
+            ObstacleKind.SLIPPERY_ICE_PATCH -> Triple(3.40f, 0.16f, -0.04f)
+            ObstacleKind.RUIN_PILLAR -> Triple(0.84f, 1.04f + difficulty * 0.18f, 0f)
+            ObstacleKind.COLLAPSED_WALL -> Triple(1.60f, 1.08f, 0f)
+            ObstacleKind.MAGICAL_HAZARD -> Triple(0.86f, 1.12f, 0f)
+            ObstacleKind.CRYSTAL_SPIKE -> Triple(0.76f, 0.94f + rng.nextFloat() * 0.18f, 0f)
+            ObstacleKind.ENERGY_BARRIER -> Triple(0.74f, 1.05f, 0f)
+            ObstacleKind.HOVER_DRONE -> Triple(0.74f, 0.72f, 1.22f)
+            ObstacleKind.HAZARD_SNAKE -> Triple(0.86f, 0.62f, 0f)
+            else -> Triple(0.90f, 0.85f, 0f)
+        }
+
         val slot = obstacles.firstOrNull { !it.active } ?: obstacles.minBy { it.x }
         slot.spawn(
             kind = kind,
@@ -255,28 +459,10 @@ class SegmentGenerator(
             y = groundY + yOffset,
             width = width,
             height = height,
-            bobAmplitude = if (kind == ObstacleKind.HOVER_DRONE) 0.36f else 0f,
-            bobSpeed = if (kind == ObstacleKind.HOVER_DRONE) 2.4f else 0f,
-            breakable = true
-        )
-    }
-
-    private fun spawnMovingHazard(worldId: WorldId, x: Float) {
-        val groundY = terrain.getSurfaceHeightAt(x)
-        val kind = when (worldId) {
-            WorldId.ENCHANTED_WILDS -> ObstacleKind.CRYSTAL_SPIKE
-            else -> ObstacleKind.HOVER_DRONE
-        }
-        val slot = obstacles.firstOrNull { !it.active } ?: obstacles.minBy { it.x }
-        slot.spawn(
-            kind = kind,
-            x = x,
-            y = groundY + 1.35f,
-            width = 0.72f,
-            height = 0.72f,
-            bobAmplitude = 0.52f,
-            bobSpeed = 2.1f,
-            breakable = true
+            bobAmplitude = if (kind == ObstacleKind.HOVER_DRONE || kind == ObstacleKind.MAGICAL_HAZARD) 0.28f else 0f,
+            bobSpeed = if (kind == ObstacleKind.HOVER_DRONE || kind == ObstacleKind.MAGICAL_HAZARD) 2.4f else 0f,
+            breakable = true,
+            groundY = groundY
         )
     }
 
@@ -288,6 +474,15 @@ class SegmentGenerator(
             val baseY = terrain.getSurfaceHeightAt(cx)
             val arch = sin(t * Math.PI).toFloat() * arcHeight
             spawnCollectible(kind, cx, baseY + 0.72f + arch)
+        }
+    }
+
+    private fun spawnLowCollectibleLine(worldId: WorldId, startX: Float, count: Int, spacing: Float) {
+        val kind = primaryCollectible(worldId)
+        for (i in 0 until count) {
+            val cx = startX + i * spacing
+            val baseY = terrain.getSurfaceHeightAt(cx)
+            spawnCollectible(kind, cx, baseY + 0.38f)
         }
     }
 

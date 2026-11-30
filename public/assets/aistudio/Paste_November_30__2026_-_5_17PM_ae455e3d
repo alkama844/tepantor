@@ -1,0 +1,1099 @@
+# MASTER IMPLEMENTATION PROMPT
+# TEPANTORER MATH (তেপান্তরের মাঠ)
+## VERSION 2 — MAGICAL ADVENTURE, RANDOM WORLDS, CONTINUOUS DIFFICULTY & PERFORMANCE OPTIMIZATION
+
+---
+
+# 1. YOUR ROLE
+
+Act as a senior Android game engineer, Kotlin architect, OpenGL ES 2.0 developer, 2D gameplay programmer, game physics specialist, technical artist, performance engineer, and QA engineer.
+
+Your responsibility is to upgrade the EXISTING TEPANTORER MATH Android game into Version 2.
+
+This is an existing production-oriented project with an established architecture, artwork, gameplay systems, saved data, and a completed visual redesign.
+
+You must inspect the actual project before changing anything.
+
+Do not create a new project, replace the engine, or unnecessarily rewrite existing systems.
+
+Implement the approved Version 2 requirements directly in the existing codebase.
+
+**Primary objective:** Deliver a stable, polished, offline-first Bengali fantasy adventure game while preserving all previously working functionality.
+
+# 2. EXISTING PROJECT CONTEXT
+
+Application name: TEPANTORER MATH (তেপান্তরের মাঠ)
+
+Application ID:
+`com.android.nafijrahaman.tepantor`
+
+Platform:
+- Native Android application.
+- Kotlin.
+- Jetpack Compose Material 3 UI.
+- OpenGL ES 2.0 game rendering.
+- Landscape orientation.
+- Minimum Android API 21.
+- Offline-first, single-player gameplay.
+
+Existing architecture includes:
+
+- MainActivity
+- TepantorViewModel
+- GameSurfaceView
+- GameRenderer
+- DynamicBatch2D
+- WorldBackdropRenderer
+- EntityRenderer
+- TextureManager
+- Fixed-timestep GameEngine
+- InputController using lock-free SPSC input handling
+- CollisionSystem
+- EnvironmentSystem
+- ParticlePool
+- WildlifeSystem
+- AtomicJsonStore
+- TepantorRepository
+- AudioManager
+- MusicController
+- AmbientAudioController
+- AudioContextResolver
+- SoundEffectController
+- AdaptiveGraphicsController
+
+These names describe the reported existing architecture. Verify actual source files and current implementations before relying on them.
+
+Existing graphics modes:
+- AUTO
+- LOW
+- MEDIUM
+- HIGH
+
+Existing world unlock thresholds:
+- Golden Dunes: 0m
+- Emerald Forest: 600m
+- Frozen Peaks: 1,500m
+- Forgotten Kingdom: 2,500m
+
+Existing game features include:
+- Nomad Traveler character.
+- Autonomous eagle companion.
+- Jumping, running, falling, landing, sliding, flipping, gliding and boost-related movement.
+- Rock climbing and terrain traversal.
+- Dynamic weather.
+- Four hand-painted world panoramas.
+- Parallax environment rendering.
+- Wildlife and particles.
+- Bengali and English localization.
+- Offline audio.
+- Story missions and progression.
+- Save migration and recovery.
+- Responsive gameplay touch input.
+
+Previously reported release APK size: approximately 79 MB.
+
+Previously reported automated tests: 27/27 passing. Treat this as a baseline to reproduce, not as proof that the current workspace still passes.
+
+# 3. ABSOLUTE PROJECT CONSTRAINTS
+
+These requirements override implementation convenience.
+
+## Architecture
+
+1. Keep the existing Kotlin/native Android architecture.
+2. Keep OpenGL ES 2.0 for game rendering.
+3. Keep Jetpack Compose for the existing application UI.
+4. Preserve the existing fixed-timestep gameplay architecture.
+5. Preserve the existing input and collision systems.
+6. Do not migrate to Unity, Godot, libGDX, WebView, HTML5 or another game engine.
+7. Do not replace the existing rendering engine with a different framework.
+8. Do not introduce unnecessary dependencies.
+9. Do not duplicate existing systems when they can be extended safely.
+10. Do not perform broad architectural refactoring unrelated to Version 2.
+
+## Application identity
+
+Preserve:
+
+- Application ID: `com.android.nafijrahaman.tepantor`
+- Existing application name and Bengali identity.
+- Minimum SDK: API 21.
+- Existing signing configuration.
+- Existing landscape orientation.
+- Existing offline-first operation.
+
+## Existing functionality
+
+Do not break or remove:
+
+- Current main menu.
+- World selection.
+- Character movement.
+- Eagle companion.
+- Jump and slide controls.
+- Existing physics and collision behaviour.
+- Existing world progression.
+- Story missions.
+- Saved progress.
+- Audio playback and ambient routing.
+- Weather.
+- Graphics quality settings.
+- English and Bengali localization.
+- Existing UI navigation.
+- Existing asset references.
+
+Preserve existing save compatibility and migration logic.
+
+Never reset existing user progress because of a Version 2 update.
+
+# 4. REQUIRED WORKFLOW
+
+Work in controlled implementation phases.
+
+## Phase 0 — Repository inspection and baseline
+
+Before editing:
+
+1. Inspect the full project structure.
+2. Inspect Gradle configuration and Android manifest.
+3. Inspect the game engine, renderer, physics, collision, environment and input systems.
+4. Inspect all world models and progression logic.
+5. Inspect existing save models, repository and migration logic.
+6. Inspect existing asset inventory and APK contents.
+7. Inspect audio management and existing sound effects.
+8. Inspect existing unit and integration tests.
+9. Identify existing reusable functionality.
+10. Identify possible conflicts between new and existing mechanics.
+
+Produce a concise internal implementation checklist based on actual source files.
+
+Do not assume that previously reported files or functions still exist unchanged.
+
+Establish a baseline:
+- Current debug build result.
+- Current release build result, if possible.
+- Current unit test results.
+- Current APK size.
+- Existing asset sizes.
+- Existing performance-sensitive code paths.
+
+Do not overwrite a working release artifact before the new build is verified.
+
+After the audit, proceed with implementation. Do not stop merely to ask the user to approve routine technical decisions already covered by this prompt.
+
+If a major architectural issue makes an approved requirement infeasible, document the evidence and use the least disruptive alternative.
+
+# 5. VERSION 2 FEATURE OVERVIEW
+
+Implement these approved feature areas:
+
+1. Bengali folklore-inspired magical collectible powers.
+2. Automatic activation of collected powers.
+3. Duplicate power pickup duration refresh.
+4. Random transitions between permanently unlocked worlds.
+5. Safe-point-only world transitions.
+6. Continuous speed and difficulty progression.
+7. Expanded world-specific obstacle and environment variety.
+8. APK and asset optimization with graphics quality as the priority.
+9. UI, animation and audio integration.
+10. Regression testing and release validation.
+
+# 6. MAGICAL COLLECTIBLE SYSTEM
+
+Create a reusable and extensible collectible power system.
+
+The system must integrate with the existing game engine, entity handling, collision detection, rendering, particle effects and audio management.
+
+Do not implement magical abilities as disconnected visual-only effects.
+
+## 6.1 Golden Talisman — সোনার তাবিজ
+
+Purpose: One-hit collision protection.
+
+Behaviour:
+- Spawn as a collectible magical talisman.
+- Activate immediately when collected.
+- Protect the player from one eligible collision.
+- When protection absorbs a collision, consume the talisman.
+- Play a clear impact/protection animation.
+- Show a short visual effect and appropriate sound.
+- Ensure the player does not receive damage from the absorbed collision.
+- Do not accidentally disable unrelated collision detection.
+
+The effect must be tied to the actual gameplay collision system.
+
+## 6.2 Flying Carpet — জাদুর গালিচা
+
+Purpose: Temporary magical flight and gliding.
+
+Behaviour:
+- Activate automatically when collected.
+- Display an enchanted flying carpet beneath or around the character.
+- Temporarily lift the character above the terrain.
+- Allow the character to glide over eligible obstacles.
+- Preserve coherent character animation and movement.
+- Transition smoothly back to normal physics when the effect ends.
+- Prevent abrupt position changes, clipping or unsafe landing.
+
+Do not permanently alter the character's normal movement physics.
+
+## 6.3 Wind Spirit — বায়ুর শক্তি
+
+Purpose: Temporary speed enhancement.
+
+Behaviour:
+- Activate on collection.
+- Increase running speed using a controlled temporary multiplier.
+- Display wind trails and subtle environmental effects.
+- Maintain smooth animation and responsive controls.
+- Respect the global continuous speed cap.
+- Do not reset or bypass the distance-based difficulty progression.
+- Restore the correct speed after expiration.
+
+The speed calculation must have one authoritative source. Avoid conflicting speed multipliers from separate systems.
+
+## 6.4 Forest Blessing — বনদেবীর আশীর্বাদ
+
+Purpose: Temporary protection and collectible attraction.
+
+Behaviour:
+- Activate immediately.
+- Attract nearby eligible collectibles toward the character.
+- Use smooth movement rather than teleporting collectibles.
+- Provide the approved limited protection effect.
+- Display a restrained green nature-themed aura.
+- Expire cleanly.
+- Do not attract hazards or obstacles.
+
+The magnet system must respect object-pool limits and avoid unnecessary per-frame allocations.
+
+## 6.5 Thunder Power — বজ্রশক্তি
+
+Purpose: Destroy eligible obstacles ahead.
+
+Behaviour:
+- Activate immediately.
+- Create a forward-moving magical energy wave.
+- Detect eligible obstacles through the actual gameplay collision or interaction system.
+- Destroy or neutralize eligible obstacles.
+- Display a controlled lightning effect.
+- Trigger appropriate audio feedback.
+- Ensure the attack cannot accidentally destroy collectibles, terrain boundaries or essential game objects.
+- Prevent repeated collision events from applying the same destruction multiple times.
+
+## 6.6 Phoenix Feather — অমর পালক
+
+Purpose: Emergency recovery from one fatal collision.
+
+Behaviour:
+- Activate when collected.
+- Store one emergency recovery.
+- When a fatal collision occurs, prevent the Game Over event once.
+- Show a distinctive phoenix-style recovery animation.
+- Restore the character to a safe, playable state.
+- Provide a short, controlled recovery/protection interval.
+- Consume the feather after use.
+
+Do not create infinite resurrection or allow repeated fatal collisions to bypass the one-use rule.
+
+## 6.7 Power configuration and state management
+
+Implement a maintainable power definition and state model.
+
+Each power should have:
+- Stable identifier.
+- Display name.
+- Bengali and English localized names.
+- Icon or texture reference.
+- Activation behaviour.
+- Duration or usage count.
+- Active/inactive state.
+- Expiration behaviour.
+- Associated sound and visual effect.
+- Applicable collision or interaction rules.
+
+Keep durations and gameplay tuning values in centralized configuration/constants rather than scattering magic numbers throughout the codebase.
+
+Use deterministic time management compatible with the fixed-timestep engine.
+
+### Duplicate pickup rule — IMPORTANT
+
+When the player collects a power that is already active:
+
+**Refresh the existing power's duration. Do not stack additional duration.**
+
+Example:
+- A power has 8 seconds remaining.
+- The player collects the same power again.
+- Its remaining duration resets to the configured full duration.
+- It does not become 16 seconds.
+- It does not create a second independent copy of the same power.
+
+For one-use powers, define a sensible refresh rule that restores the unused charge without accumulating unlimited charges.
+
+### Different powers active simultaneously
+
+Allow different powers to coexist when their effects are technically compatible.
+
+Use explicit, deterministic priority rules for conflicting effects.
+
+For example:
+- Wind Spirit modifies the speed calculation without bypassing the global speed cap.
+- Flying Carpet and normal jump/glide physics must not fight over the same character state.
+- Talisman and Phoenix Feather must not trigger duplicate collision recovery.
+- Forest Blessing magnetism must not attract dangerous objects.
+
+If two effects cannot safely coexist, resolve the conflict predictably without silently deleting a collected power.
+
+### Collectible spawning
+
+- Use existing world segment and object spawning infrastructure where possible.
+- Use fair, readable collectible placement.
+- Support world-appropriate collectible appearance.
+- Prevent spawning inside obstacles or inaccessible areas.
+- Maintain bounded object pools.
+- Avoid excessive collectible density.
+- Ensure collectibles remain reachable at maximum difficulty.
+
+# 7. RANDOM WORLD TRANSITION SYSTEM
+
+Upgrade the existing world progression system.
+
+Do not remove the four existing worlds or alter their identities.
+
+## 7.1 Permanent unlock thresholds
+
+Preserve exactly:
+
+| World | Unlock distance |
+|---|---:|
+| Golden Dunes | 0m |
+| Emerald Forest | 600m |
+| Frozen Peaks | 1,500m |
+| Forgotten Kingdom | 2,500m |
+
+Unlock rules:
+- The threshold must be reached during one uninterrupted run.
+- Unlocking must not use lifetime distance.
+- Pause and resume must preserve the current run.
+- Game Over ends the current run.
+- The next run begins with a fresh run-distance counter.
+- Successfully unlocked worlds remain permanently unlocked.
+- Save migration and existing persistence behaviour must remain intact.
+
+Do not change the current threshold logic unless source inspection reveals a genuine defect.
+
+## 7.2 Random world selection
+
+During gameplay, the game must randomly select from the currently unlocked worlds.
+
+Requirements:
+1. Never select a locked world.
+2. Random selection must use the authoritative permanent unlock state.
+3. Avoid immediately selecting the current world again when at least one alternative unlocked world exists.
+4. Selection must be deterministic in its state handling and testable through an injectable random source or equivalent test seam.
+5. A transition must not reset run distance, score, speed, power state or character progress.
+6. Do not restart the current game session.
+7. Do not alter permanent unlock data merely because a world is visited.
+
+Do not use lifetime distance as the current unlock source.
+
+## 7.3 Safe transition timing — CRITICAL
+
+World transitions must happen only at safe gameplay points.
+
+Never transition during:
+- Jump initiation.
+- Mid-air movement.
+- Landing.
+- Sliding.
+- Collision handling.
+- Fatal-hit recovery.
+- Phoenix recovery.
+- Other critical character state transitions.
+
+Implement a transition request/state machine.
+
+Suggested sequence:
+
+1. Determine that a world transition is due.
+2. Queue the transition request.
+3. Wait until the game reaches a safe transition condition.
+4. Select an eligible unlocked world.
+5. Start a smooth transition.
+6. Update world-specific environment and audio state.
+7. Resume normal gameplay without resetting the run.
+
+The transition system must not block the fixed-timestep game loop.
+
+## 7.4 Visual transition experience
+
+Build a polished transition that feels like travelling through a connected fantasy world.
+
+Use existing rendering capabilities.
+
+Possible visual elements:
+- Gradual atmospheric colour blending.
+- Lighting changes.
+- Terrain/environment transition.
+- Appropriate particle transition.
+- World-specific ambience.
+- Subtle transition animation.
+
+Do not simply replace the entire background in one frame.
+
+Keep transitions lightweight enough for older Android devices.
+
+# 8. CONTINUOUS SPEED AND DIFFICULTY PROGRESSION
+
+Implement a smooth, distance-driven difficulty system.
+
+## 8.1 Speed progression
+
+- Start with the existing relaxed starting speed.
+- Increase speed gradually as the run distance increases.
+- Use a smooth progression curve.
+- Define a configurable maximum speed.
+- Avoid sudden speed jumps.
+- Keep the Wind Spirit multiplier integrated into the same speed calculation.
+- Never reset speed when switching worlds.
+- Never reset speed when pausing or resuming.
+
+The previously validated starting speed should remain consistent with the existing physics baseline unless testing demonstrates that a small adjustment is necessary.
+
+## 8.2 Obstacle difficulty
+
+Increase challenge gradually through:
+- Obstacle frequency.
+- Obstacle variety.
+- Obstacle combinations.
+- Environmental hazards.
+- Carefully tuned moving obstacles.
+- More demanding but fair traversal patterns.
+
+Do not rely exclusively on increasing raw speed.
+
+## 8.3 Fairness
+
+At all progression levels:
+- Preserve sufficient reaction time.
+- Avoid impossible obstacle combinations.
+- Account for jump height, slide duration and character acceleration.
+- Account for collision bounds and transition states.
+- Ensure every generated obstacle pattern is physically achievable.
+- Keep the game challenging without making it unfair.
+
+## 8.4 Difficulty architecture
+
+Centralize progression parameters.
+
+Make the system testable using distance inputs and deterministic configuration.
+
+Do not scatter distance thresholds and speed multipliers throughout unrelated classes.
+
+# 9. EXPANDED OBSTACLE AND ENVIRONMENT SYSTEM
+
+Add world-specific environmental objects and obstacles.
+
+Reuse the current renderer, texture manager, entity architecture, collision system and object pooling.
+
+Do not introduce a separate incompatible gameplay engine.
+
+## 9.1 Golden Dunes
+
+Add appropriate variety such as:
+- Small rocks.
+- Large boulders.
+- Fallen branches.
+- Thorn bushes.
+- Sand pits.
+- Broken sandstone structures.
+- Additional desert vegetation.
+
+## 9.2 Emerald Forest
+
+Add:
+- Tree trunks.
+- Fallen trees.
+- Exposed roots.
+- Hanging vines.
+- Thorny plants.
+- Mushrooms.
+- Low branches.
+- Forest terrain hazards.
+
+## 9.3 Frozen Peaks
+
+Add:
+- Ice formations.
+- Snow-covered boulders.
+- Frozen branches.
+- Falling icicles.
+- Slippery terrain.
+- Snow-related environmental hazards.
+
+## 9.4 Forgotten Kingdom
+
+Add:
+- Broken pillars.
+- Collapsed walls.
+- Ancient stone arches.
+- Ruined structures.
+- Magical environmental hazards.
+- Falling stone elements where appropriate.
+
+## 9.5 Obstacle behaviour categories
+
+Support meaningful interactions:
+
+**Jumpable**
+- Small rocks.
+- Roots.
+- Low terrain barriers.
+- Appropriate gaps.
+
+**Slide-under**
+- Low branches.
+- Certain arches.
+- Low barriers.
+
+**Avoid**
+- Large structures.
+- Dangerous pits.
+- Unprotected moving hazards.
+
+**Dynamic**
+- Rolling stones.
+- Falling branches.
+- Falling icicles.
+- Other carefully controlled moving hazards.
+
+**Power-interactive**
+- Obstacles eligible for Thunder Power.
+- Hazards appropriately bypassed by Flying Carpet.
+- Collisions handled by Golden Talisman or Phoenix Feather.
+
+Not every obstacle should cause instant death.
+
+## 9.6 Collision and generation quality
+
+- Use accurate collision bounds.
+- Keep visual geometry and collision geometry consistent.
+- Prevent overlapping or unreachable obstacle arrangements.
+- Prevent hazards from spawning inside the character.
+- Respect current terrain traversal and rock-climbing mechanics.
+- Maintain safe placement distances at maximum speed.
+- Recycle objects efficiently.
+- Keep world-specific obstacle identities visually recognizable.
+
+Do not implement collision fixes using visual-only animations, teleportation or temporary disabling of collision checks.
+
+# 10. ART DIRECTION AND VISUAL QUALITY
+
+Preserve the approved visual identity.
+
+The game should continue to feel like a premium hand-painted 2D fantasy adventure.
+
+Do not replace the existing artwork with generic AI-looking icons, random stock graphics or mismatched asset packs.
+
+New magical objects and obstacles should:
+- Match the existing hand-painted art direction.
+- Use consistent lighting and shading.
+- Match the four world palettes.
+- Have coherent perspective and scale.
+- Remain readable against gameplay backgrounds.
+- Use transparent assets appropriately.
+- Preserve the visual quality of the existing character and eagle.
+
+Maintain the existing:
+- Nomad Traveler design.
+- Eagle Companion design.
+- Crimson cloak and scarf.
+- Four world panoramas.
+- App emblem and launcher icon.
+- Fantasy-inspired UI components.
+- Existing Bengali and English typography.
+
+New animations should feel natural and polished.
+
+Avoid excessive screen flashes, particles, bloom-like effects or distracting HUD elements.
+
+# 11. AUDIO INTEGRATION
+
+Preserve the existing offline audio architecture.
+
+Use existing sound assets when appropriate.
+
+Add or integrate suitable sounds for:
+- Collectible pickup.
+- Talisman protection.
+- Flying Carpet activation.
+- Wind Spirit.
+- Forest Blessing.
+- Thunder Power.
+- Phoenix recovery.
+- World transitions.
+- New obstacle interactions.
+
+Do not substitute unrelated sounds for missing assets.
+
+If new audio assets are needed:
+1. Inspect the existing audio inventory.
+2. Identify genuinely missing sounds.
+3. Add suitable licensed or original assets only when available.
+4. Update audio documentation.
+5. Handle missing optional files safely.
+
+Preserve the existing 24-bit WAV handling and AudioTrack streaming fix.
+
+Do not block the gameplay thread during audio operations.
+
+# 12. UI AND GAMEPLAY FEEDBACK
+
+Keep the existing redesigned UI.
+
+Extend it only where needed.
+
+Add:
+- Active power indicator.
+- Clear power activation feedback.
+- Remaining duration indication for timed powers.
+- One-use power status.
+- Power expiration feedback.
+- World transition feedback.
+- Improved run statistics.
+
+Game Over results should include useful information such as:
+- Final distance.
+- Worlds visited.
+- Powers collected.
+- Existing score/progression information.
+
+The HUD must remain minimal and readable.
+
+Maintain:
+- Existing localization.
+- Existing navigation.
+- At least 48dp touch targets where applicable.
+- Proper safe drawing insets.
+- Existing accessibility behaviour.
+
+Do not introduce unnecessary controls: powers activate automatically, so a manual activation button is not part of Version 2.
+
+# 13. APK SIZE AND ASSET OPTIMIZATION
+
+The previously reported release APK was approximately 79 MB.
+
+The priority is:
+
+**Preserve visual and audio quality first. Reduce the APK size as much as reasonably possible.**
+
+Do not impose an arbitrary APK size target.
+
+## 13.1 Audit
+
+Inspect:
+- APK contents.
+- Largest image assets.
+- Texture assets.
+- Audio files.
+- Duplicate resources.
+- Unused resources.
+- Bundled fonts.
+- Dependencies.
+- Native libraries.
+- Debug-only content accidentally included in release.
+
+Produce an asset-size inventory before optimization.
+
+## 13.2 Image optimization
+
+Where appropriate:
+- Convert opaque images to WebP.
+- Use lossless or suitable high-quality compression for transparency-sensitive assets.
+- Remove unnecessary metadata.
+- Optimize image dimensions based on actual display resolution.
+- Avoid loading oversized images when a smaller texture is sufficient.
+- Preserve transparent edges and visual detail.
+
+Do not blindly downsample all assets.
+
+## 13.3 Texture optimization
+
+Preserve the existing OpenGL ES 2.0 compatibility.
+
+Review:
+- Texture dimensions.
+- Texture formats.
+- Bitmap decoding.
+- Texture memory usage.
+- Texture upload behaviour.
+- Existing quality-aware downsampling.
+- Resource lifecycle and GL context handling.
+
+Keep the existing LOW, MEDIUM, HIGH and AUTO graphics modes.
+
+Do not remove adaptive graphics behaviour.
+
+## 13.4 Audio optimization
+
+- Inspect the actual audio formats.
+- Compress appropriate assets without unacceptable quality loss.
+- Preserve streaming behaviour for large audio files.
+- Avoid unnecessary duplicate audio.
+- Preserve offline playback.
+
+## 13.5 Android packaging
+
+Review:
+- Release-only resource packaging.
+- Unused dependencies.
+- Resource shrinking where safe.
+- Code shrinking where safe.
+- Android App Bundle suitability.
+
+Do not introduce breaking signing, distribution or installation changes.
+
+## 13.6 Optimization report
+
+Record:
+
+- Baseline APK size.
+- Final APK size.
+- Total size reduction.
+- Largest original assets.
+- Assets optimized.
+- Removed unused resources.
+- Any quality trade-offs.
+- Any remaining optimization opportunities.
+
+Do not claim a size improvement without measuring the actual release artifact.
+
+# 14. PERFORMANCE AND MEMORY
+
+The game must remain playable on lower-end Android devices.
+
+Maintain API 21+ compatibility.
+
+Pay special attention to:
+- OpenGL ES 2.0 limitations.
+- Bitmap and texture memory.
+- Particle count.
+- Object pooling.
+- Collision processing.
+- Random obstacle generation.
+- Power-effect calculations.
+- World transition rendering.
+- Audio streaming.
+- Fixed-timestep stability.
+
+Rules:
+1. No blocking work in the game loop.
+2. No unnecessary per-frame allocations.
+3. No uncontrolled particle spawning.
+4. No unbounded entity or collectible pools.
+5. No expensive bitmap decoding on the rendering thread.
+6. No unnecessary full-screen redraw or texture reload during world transitions.
+7. No memory leaks from bitmaps, textures or audio objects.
+8. Preserve the adaptive graphics controller.
+9. Use appropriate quality reductions on weaker devices without damaging gameplay fairness.
+10. Ensure all new systems can operate under LOW graphics settings.
+
+Do not sacrifice input responsiveness to add visual effects.
+
+# 15. SAVE DATA AND BACKWARD COMPATIBILITY
+
+Preserve the existing atomic JSON persistence system.
+
+Inspect actual save schema versions before changes.
+
+Requirements:
+- Existing saves must continue loading.
+- Existing unlocked worlds remain unlocked.
+- Existing graphics preferences remain intact.
+- Existing mission/progression data remains intact.
+- New permanent data, if any, must have safe defaults.
+- New temporary powers must not be restored as active after an application restart unless the existing save model explicitly supports a valid gameplay-session restore.
+- Never serialize unstable runtime object references.
+- Preserve atomic writes.
+- Preserve backup recovery.
+- Preserve corrupt-save handling.
+- Add a migration only when the schema genuinely requires one.
+
+Do not wipe existing save data to simplify implementation.
+
+# 16. TESTING REQUIREMENTS
+
+Extend the existing tests rather than replacing them.
+
+Use the existing testing framework and architecture.
+
+## 16.1 Power tests
+
+Test:
+- Each power activates correctly.
+- Each power expires correctly.
+- Duplicate pickup refreshes duration.
+- Duplicate pickup does not stack duration.
+- One-use powers consume correctly.
+- Different compatible powers coexist.
+- Conflicting effects resolve deterministically.
+- Talisman prevents exactly one eligible collision.
+- Phoenix Feather prevents exactly one fatal event.
+- Wind Spirit respects the global speed cap.
+- Flying Carpet returns safely to normal physics.
+- Forest Blessing attracts only eligible collectibles.
+- Thunder Power affects only eligible obstacles.
+
+## 16.2 World tests
+
+Test:
+- Exact unlock boundaries: 599/600m, 1499/1500m, 2499/2500m.
+- Locked worlds never appear in random selection.
+- Random selection can choose all eligible unlocked worlds.
+- Immediate repeat is avoided when alternatives exist.
+- World transitions occur only at safe points.
+- Transitions preserve distance.
+- Transitions preserve speed.
+- Transitions preserve active power state.
+- Transitions do not reset the game session.
+- Pause/resume preserves current run state.
+- Game Over and new-run behaviour remain correct.
+- Permanent unlocks survive application restart.
+
+Use a controllable random source in tests. Do not rely on probabilistic tests that can randomly fail.
+
+## 16.3 Difficulty tests
+
+Test:
+- Speed increases smoothly with distance.
+- Speed never exceeds the configured maximum.
+- Wind Spirit does not bypass the maximum.
+- Speed is preserved across world transitions.
+- Difficulty increases without impossible obstacle generation.
+- Variable frame-rate behaviour remains stable.
+
+## 16.4 Obstacle tests
+
+Test:
+- Each obstacle has correct interaction behaviour.
+- Collision bounds are accurate.
+- Obstacle placement is fair.
+- No impossible combinations are generated.
+- Power interactions work correctly.
+- Terrain traversal remains functional.
+- Entity pools remain bounded.
+
+## 16.5 Regression tests
+
+Re-run all existing tests, including:
+- Character movement.
+- Jump and gravity.
+- Slide.
+- Flip/combo.
+- Glide.
+- Rock climbing.
+- Collision handling.
+- Eagle companion states.
+- Touch input responsiveness.
+- Variable frame-rate stability.
+- Weather.
+- Audio routing.
+- Story missions.
+- Save/restore.
+- Save migration.
+- Graphics quality persistence.
+
+Do not delete or weaken existing tests to make the suite pass.
+
+# 17. BUILD AND RELEASE VALIDATION
+
+After implementation:
+
+1. Run the complete unit test suite.
+2. Fix all failures introduced by your changes.
+3. Build the debug APK.
+4. Build the release APK.
+5. Verify the release package identity.
+6. Verify the release APK signature using the available Android build tools.
+7. Verify minimum SDK and application ID.
+8. Inspect the final APK size.
+9. Inspect logs for serious runtime or resource errors.
+10. Test the game in the available Android emulator.
+
+If a real Android emulator or device is unavailable, state that clearly.
+
+Do not claim device testing, visual verification, FPS measurements or runtime stability unless actually performed.
+
+Do not overwrite a previously working release artifact until the new artifact passes build and verification.
+
+Never expose signing passwords, keystore secrets or credentials in reports.
+
+# 18. DOCUMENTATION
+
+Update relevant existing documentation.
+
+Create or update documents as appropriate:
+- CHANGELOG.md
+- ART_DIRECTION.md
+- ASSET_INVENTORY.md
+- GRAPHICS_SETTINGS.md
+- AUDIO_ASSETS.md
+- GAMEPLAY_SYSTEMS.md
+- VERSION_2_IMPLEMENTATION_REPORT.md
+
+Avoid creating duplicate documentation if an appropriate existing document already serves the purpose.
+
+Document:
+- New magical powers.
+- Power configuration and duplicate refresh rules.
+- World transition logic.
+- Continuous difficulty model.
+- New obstacle types.
+- Asset optimization changes.
+- Build and test results.
+- Known limitations.
+
+# 19. IMPLEMENTATION ORDER
+
+Follow this dependency-aware sequence:
+
+**Phase 1 — Audit**
+Inspect the repository, architecture, current build and assets.
+
+**Phase 2 — Optimization**
+Measure and optimize existing assets and packaging without reducing visual quality.
+
+**Phase 3 — Collectible foundation**
+Implement reusable collectible definitions, spawning and state management.
+
+**Phase 4 — Magical powers**
+Implement and integrate all six powers.
+
+**Phase 5 — Continuous difficulty**
+Implement distance-based speed and obstacle progression.
+
+**Phase 6 — Random world transitions**
+Implement unlocked-world selection and safe transition state management.
+
+**Phase 7 — Environment and obstacles**
+Add world-specific obstacles, interactions and environment variety.
+
+**Phase 8 — UI and audio**
+Integrate power indicators, transitions, effects, sounds and localization.
+
+**Phase 9 — Validation**
+Run regression tests, build debug and release packages, inspect APK size and verify available runtime behaviour.
+
+Work incrementally. Keep the project buildable at meaningful checkpoints.
+
+Do not hide build failures or postpone all testing until the end.
+
+# 20. STRICTLY OUT OF SCOPE
+
+Do not add the following as part of Version 2:
+
+- Multiplayer.
+- Online leaderboards.
+- Cloud saves.
+- Boss battles.
+- Large RPG inventory.
+- Additional worlds beyond the existing four.
+- Large character-skin/equipment systems.
+- Manual power activation buttons.
+- Mandatory internet access.
+- A new game engine.
+
+Do not introduce features simply because they seem impressive.
+
+# 21. DEFINITION OF DONE
+
+Version 2 is complete only when:
+
+1. The existing application identity and architecture are preserved.
+2. All six magical collectible powers work as real gameplay mechanics.
+3. Duplicate power pickups refresh duration rather than stacking.
+4. Random world selection only uses permanently unlocked worlds.
+5. World transitions happen only at safe gameplay points.
+6. Distance, speed and gameplay state survive world transitions.
+7. Running speed increases continuously with distance and respects a maximum.
+8. Obstacle difficulty scales fairly.
+9. The four worlds contain distinct additional obstacles and interactions.
+10. Existing physics, touch input, eagle behaviour, audio, missions and UI remain functional.
+11. Existing saves remain compatible.
+12. APK optimization is measured and documented.
+13. The release build succeeds.
+14. Automated tests pass, or remaining failures are explicitly documented with evidence.
+15. Device/emulator limitations are honestly reported.
+16. Relevant documentation is updated.
+
+# 22. FINAL IMPLEMENTATION REPORT
+
+At completion, provide a concise but detailed report with these headings:
+
+1. **Architecture Audit**
+   - What was inspected.
+   - What existing systems were reused.
+   - Any necessary architectural changes and their justification.
+
+2. **Implemented Features**
+   - Each magical power.
+   - Duplicate refresh behaviour.
+   - Random world transitions.
+   - Safe transition logic.
+   - Continuous speed and difficulty.
+   - New obstacles and environments.
+   - UI and audio changes.
+
+3. **APK Optimization**
+   - Original size.
+   - Final size.
+   - Actual reduction.
+   - Major asset changes.
+   - Any quality trade-offs.
+
+4. **Files Changed**
+   - Added files.
+   - Modified files.
+   - Removed files, with justification.
+
+5. **Testing**
+   - Commands executed.
+   - Tests passed.
+   - Tests failed.
+   - Regression coverage.
+   - Build results.
+
+6. **Release**
+   - APK location.
+   - Application ID.
+   - Minimum SDK.
+   - Signature verification result.
+   - APK size.
+
+7. **Remaining Limitations**
+   - Missing assets.
+   - Untested behaviour.
+   - Device-specific issues.
+   - Any unfinished requirements.
+
+8. **Recommended Next Steps**
+   - Only genuinely necessary follow-up work.
+
+---
+
+# FINAL DIRECTIVE
+
+Build Version 2 as a careful, production-quality upgrade to the existing TEPANTORER MATH project.
+
+Inspect before editing. Reuse existing systems. Preserve the approved visual identity, architecture, application identity, saved progress, offline operation and existing gameplay.
+
+Do not replace working functionality with placeholders.
+
+Do not create fake test results.
+
+Do not claim a feature is complete unless it is implemented and verified.
+
+Prioritize gameplay correctness, visual quality, performance, compatibility and maintainability.
+
+**The final result must feel like a genuine, polished evolution of TEPANTORER MATH — not a rebuilt demo or an unrelated game.**

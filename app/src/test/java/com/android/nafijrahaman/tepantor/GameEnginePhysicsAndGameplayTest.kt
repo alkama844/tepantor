@@ -566,34 +566,120 @@ class GameEnginePhysicsAndGameplayTest {
     }
 
     @Test
-    fun `wav header inspector detects 24-bit extensible birds wav and standard 16-bit ambient wavs`() {
+    fun `wav header inspector validates archived wav masters and runtime ogg assets`() {
         val assetDir = java.io.File("src/main/assets/audio").takeIf { it.exists() }
             ?: java.io.File("app/src/main/assets/audio")
-        assertTrue("Expected audio assets directory to exist", assetDir.exists())
+        assertTrue("Expected runtime audio assets directory to exist", assetDir.exists())
 
-        val birdsInfo = java.io.File(assetDir, "birds-in-the-jungle.wav").inputStream().use {
+        val mastersDir = java.io.File("../audio_masters").takeIf { it.exists() }
+            ?: java.io.File("audio_masters")
+        assertTrue("Expected archived WAV masters directory outside app/src/main/assets/", mastersDir.exists())
+
+        val birdsInfo = java.io.File(mastersDir, "birds-in-the-jungle.wav").inputStream().use {
             com.android.nafijrahaman.tepantor.game.audio.AmbientAudioController.parseWavHeader(it)
         }
-        assertNotNull("birds-in-the-jungle.wav header must parse", birdsInfo)
+        assertNotNull("birds-in-the-jungle.wav master header must parse", birdsInfo)
         assertFalse(
             "24-bit WAVE_FORMAT_EXTENSIBLE must bypass native MediaPlayer to avoid error (1, -2147483648)",
             birdsInfo!!.isMediaPlayerSafePcm16
         )
-        assertTrue("birds-in-the-jungle.wav must be stream-decodable by AudioTrack", birdsInfo.isStreamDecodable)
+        assertTrue("birds-in-the-jungle.wav must be stream-decodable by AudioTrack fallback", birdsInfo.isStreamDecodable)
 
-        val pcm16Files = listOf(
+        val pcm16Masters = listOf(
             "evil-storm.wav",
             "night-forest-with--insects.wav",
             "wind-blowing-ambience.wav",
             "wolves-at-scary-forest.wav"
         )
-        for (name in pcm16Files) {
-            val info = java.io.File(assetDir, name).inputStream().use {
+        for (name in pcm16Masters) {
+            val info = java.io.File(mastersDir, name).inputStream().use {
                 com.android.nafijrahaman.tepantor.game.audio.AmbientAudioController.parseWavHeader(it)
             }
-            assertNotNull("$name header must parse", info)
-            assertTrue("$name should be standard 16-bit PCM safe for MediaPlayer", info!!.isMediaPlayerSafePcm16)
+            assertNotNull("$name master header must parse", info)
+            assertTrue("$name master should be standard 16-bit PCM", info!!.isMediaPlayerSafePcm16)
+        }
+
+        // Verify runtime assets are high-bitrate Ogg Vorbis + untouched background.mp3 with ZERO WAV files packaged
+        val runtimeWavFiles = assetDir.listFiles { f -> f.extension.equals("wav", ignoreCase = true) }.orEmpty()
+        assertEquals("Zero master WAV files should be packaged inside runtime assets/audio", 0, runtimeWavFiles.size)
+        assertTrue("background.mp3 must remain intact", java.io.File(assetDir, "background.mp3").length() > 1_000_000L)
+
+        val expectedOggs = listOf(
+            "birds-in-the-jungle.ogg",
+            "evil-storm.ogg",
+            "night-forest-with--insects.ogg",
+            "wind-blowing-ambience.ogg",
+            "wolves-at-scary-forest.ogg"
+        )
+        for (ogg in expectedOggs) {
+            val file = java.io.File(assetDir, ogg)
+            assertTrue("$ogg must exist in assets/audio", file.exists() && file.length() > 100_000L)
+            val magic = ByteArray(4)
+            file.inputStream().use { it.read(magic) }
+            assertEquals("OggS", String(magic, Charsets.US_ASCII))
         }
     }
+
+    @Test
+    fun `adaptive graphics controller scales smoothly with hysteresis and honors manual overrides`() {
+        assertEquals(
+            com.android.nafijrahaman.tepantor.data.models.GraphicsQuality.LOW,
+            com.android.nafijrahaman.tepantor.game.rendering.AdaptiveGraphicsController.detectInitialAutoTier(maxHeapMb = 96L, cpuCores = 2)
+        )
+        assertEquals(
+            com.android.nafijrahaman.tepantor.data.models.GraphicsQuality.MEDIUM,
+            com.android.nafijrahaman.tepantor.game.rendering.AdaptiveGraphicsController.detectInitialAutoTier(maxHeapMb = 192L, cpuCores = 4)
+        )
+        assertEquals(
+            com.android.nafijrahaman.tepantor.data.models.GraphicsQuality.HIGH,
+            com.android.nafijrahaman.tepantor.game.rendering.AdaptiveGraphicsController.detectInitialAutoTier(maxHeapMb = 512L, cpuCores = 8)
+        )
+
+        val controller = com.android.nafijrahaman.tepantor.game.rendering.AdaptiveGraphicsController(
+            initialAutoTier = com.android.nafijrahaman.tepantor.data.models.GraphicsQuality.HIGH
+        )
+        // Sustained low FPS (< 44) for > 2.5s steps down HIGH -> MEDIUM -> LOW
+        repeat(30) {
+            controller.update(com.android.nafijrahaman.tepantor.data.models.GraphicsQuality.AUTO, measuredFps = 34, dt = 0.1f)
+        }
+        assertEquals(com.android.nafijrahaman.tepantor.data.models.GraphicsQuality.MEDIUM, controller.effectiveQuality)
+
+        repeat(30) {
+            controller.update(com.android.nafijrahaman.tepantor.data.models.GraphicsQuality.AUTO, measuredFps = 30, dt = 0.1f)
+        }
+        assertEquals(com.android.nafijrahaman.tepantor.data.models.GraphicsQuality.LOW, controller.effectiveQuality)
+
+        // Sustained 60 FPS (>= 56) for > 5.0s steps back up LOW -> MEDIUM
+        repeat(55) {
+            controller.update(com.android.nafijrahaman.tepantor.data.models.GraphicsQuality.AUTO, measuredFps = 60, dt = 0.1f)
+        }
+        assertEquals(com.android.nafijrahaman.tepantor.data.models.GraphicsQuality.MEDIUM, controller.effectiveQuality)
+
+        // Explicit manual override applies immediately
+        assertEquals(
+            com.android.nafijrahaman.tepantor.data.models.GraphicsQuality.HIGH,
+            controller.update(com.android.nafijrahaman.tepantor.data.models.GraphicsQuality.HIGH, measuredFps = 30, dt = 0.1f)
+        )
+    }
+
+    @Test
+    fun `frozen peaks snow weather builds snow intensity and routes cleanly to alpine wind without jungle birds`() {
+        val env = EnvironmentSystem()
+        val frozenPeaks = WorldCatalog.byId(WorldId.NEON_FRONTIER)
+        assertEquals("Frozen Peaks", frozenPeaks.englishName)
+        env.reset(frozenPeaks, startPhase = TimeOfDayPhase.DAY, startWeather = WeatherType.SNOW)
+        repeat(40) { env.update(dt = 0.1f, reducedMotion = false) }
+        assertTrue("Snow weather should maintain high snowIntensity", env.snowIntensity > 0.7f)
+
+        val snowAudioEnv = AudioContextResolver.resolveEnvironment(
+            WorldId.NEON_FRONTIER, TimeOfDayPhase.DAY, WeatherType.SNOW, 0f, RunPhase.PLAYING
+        )
+        assertEquals(AudioEnvironment.WINDY, snowAudioEnv)
+        val mix = AudioContextResolver.mixProfileFor(snowAudioEnv)
+        assertTrue("Snowy Frozen Peaks should play crisp wind ambience", mix.windWeight > 0.6f)
+        assertEquals("Jungle birds must never play in snowy Frozen Peaks", 0f, mix.birdsWeight, 0.001f)
+        assertFalse("Wolves must not play during daytime Frozen Peaks", mix.wolvesAllowed)
+    }
 }
+
 

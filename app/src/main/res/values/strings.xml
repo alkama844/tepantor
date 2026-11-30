@@ -19,6 +19,8 @@
     <string name="hud_surge">SURGE</string>
     <string name="hud_surging">SURGING</string>
     <string name="hud_world_unlocked">WORLD UNLOCKED: %1$s</string>
+    <string name="hud_world_entering">ENTERING: %1$s</string>
+    <string name="hud_rocket_warning">INCOMING</string>
 
     <!-- Pause & Results -->
     <string name="pause_title">PAUSED</string>
@@ -34,6 +36,8 @@
     <string name="result_main_menu">MAIN MENU</string>
     <string name="result_fragments">FRAGMENTS</string>
     <string name="result_flips">FLIPS</string>
+    <string name="result_worlds_visited">WORLDS</string>
+    <string name="result_powers_collected">POWERS</string>
     <string name="result_ability_unlocked">Unlocked: %1$s</string>
     <string name="result_world_unlocked">World Unlocked: %1$s</string>
 
@@ -79,12 +83,14 @@
     <string name="settings_accessibility">ACCESSIBILITY</string>
     <string name="settings_audio">AUDIO</string>
     <string name="settings_reset_save">RESET SAVE</string>
+    <string name="settings_quality_auto">Auto</string>
     <string name="settings_quality_low">Low</string>
     <string name="settings_quality_medium">Medium</string>
     <string name="settings_quality_high">High</string>
+    <string name="settings_graphics_auto_desc">Adapts background resolution, particles, and lighting smoothly to your device.</string>
     <string name="settings_control_one_touch">One-Touch</string>
     <string name="settings_control_dual_zone">Dual-Zone</string>
-    <string name="settings_control_one_touch_desc">Tap to jump. Hold in air to flip or glide. Swipe right to boost.</string>
+    <string name="settings_control_one_touch_desc">Tap to jump. Swipe down to slide under low obstacles. Hold in air to flip or glide.</string>
     <string name="settings_control_dual_zone_desc">Right side jumps and glides. Left side performs aerial flips.</string>
     <string name="settings_reduced_motion">Reduced Motion</string>
     <string name="settings_reduced_motion_desc">Softens camera shake and storm flashes</string>
@@ -104,7 +110,7 @@
     <!-- Dialogs -->
     <string name="controls_guide_title">CONTROLS</string>
     <string name="controls_guide_line_1">• Tap anywhere to jump. Hold briefly for a higher arc.</string>
-    <string name="controls_guide_line_2">• Hold while airborne to flip or glide once unlocked.</string>
+    <string name="controls_guide_line_2">• Swipe down to slide under hanging vines, low branches, and arches. Hold in air to flip or glide.</string>
     <string name="controls_guide_line_3">• Swipe right or tap Surge when charged to boost ahead.</string>
     <string name="controls_guide_line_4">• In Dual-Zone mode, use the right side to jump and the left side to flip.</string>
     <string name="dialog_done">DONE</string>

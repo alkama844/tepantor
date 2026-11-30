@@ -15,6 +15,7 @@ class GlShaderProgram(
     val colorHandle: Int
     val uvHandle: Int
     val mvpMatrixHandle: Int
+    val textureUniformHandle: Int
 
     init {
         val vShader = compileShader(GLES20.GL_VERTEX_SHADER, vertexSource)
@@ -42,6 +43,7 @@ class GlShaderProgram(
         colorHandle = if (programId != 0) GLES20.glGetAttribLocation(programId, "aColor") else -1
         uvHandle = if (programId != 0) GLES20.glGetAttribLocation(programId, "aUv") else -1
         mvpMatrixHandle = if (programId != 0) GLES20.glGetUniformLocation(programId, "uMvpMatrix") else -1
+        textureUniformHandle = if (programId != 0) GLES20.glGetUniformLocation(programId, "uTexture") else -1
     }
 
     fun use() {
@@ -117,6 +119,31 @@ class GlShaderProgram(
                 float falloff = clamp(1.0 - dist, 0.0, 1.0);
                 float glow = falloff * falloff;
                 gl_FragColor = vec4(vColor.rgb, vColor.a * glow);
+            }
+        """
+
+        const val TEXTURED_VERTEX_SHADER = """
+            uniform mat4 uMvpMatrix;
+            attribute vec2 aPosition;
+            attribute vec4 aColor;
+            attribute vec2 aUv;
+            varying vec4 vColor;
+            varying vec2 vUv;
+            void main() {
+                vColor = aColor;
+                vUv = aUv;
+                gl_Position = uMvpMatrix * vec4(aPosition, 0.0, 1.0);
+            }
+        """
+
+        const val TEXTURED_FRAGMENT_SHADER = """
+            precision mediump float;
+            uniform sampler2D uTexture;
+            varying vec4 vColor;
+            varying vec2 vUv;
+            void main() {
+                vec4 texel = texture2D(uTexture, vUv);
+                gl_FragColor = vec4(texel.rgb * vColor.rgb, texel.a * vColor.a);
             }
         """
     }

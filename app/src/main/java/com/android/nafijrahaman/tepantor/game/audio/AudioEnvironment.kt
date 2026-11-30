@@ -28,14 +28,15 @@ enum class AudioEnvironment {
 object AudioAssetRegistry {
     const val DIRECTORY = "audio"
     const val BACKGROUND_MUSIC = "audio/background.mp3"
-    const val STORM_LOOP = "audio/evil-storm.wav"
-    const val BIRDS_LOOP = "audio/birds-in-the-jungle.wav"
-    const val NIGHT_INSECTS_LOOP = "audio/night-forest-with--insects.wav"
-    const val WIND_LOOP = "audio/wind-blowing-ambience.wav"
-    const val WOLVES_OCCASIONAL = "audio/wolves-at-scary-forest.wav"
+    const val STORM_LOOP = "audio/evil-storm.ogg"
+    const val BIRDS_LOOP = "audio/birds-in-the-jungle.ogg"
+    const val NIGHT_INSECTS_LOOP = "audio/night-forest-with--insects.ogg"
+    const val WIND_LOOP = "audio/wind-blowing-ambience.ogg"
+    const val WOLVES_OCCASIONAL = "audio/wolves-at-scary-forest.ogg"
 
-    // Optional asset-ready eagle call slot (silently skipped if not bundled; never substituted)
+    // Optional asset-ready wildlife call slots (silently skipped if not bundled; never substituted)
     const val EAGLE_CALL_OPTIONAL = "audio/eagle-call.wav"
+    const val FOX_CALL_OPTIONAL = "audio/fox-call.wav"
 
     val allRequiredAssets: List<String> = listOf(
         BACKGROUND_MUSIC,
@@ -74,7 +75,7 @@ object AudioContextResolver {
         if (runPhase == RunPhase.PAUSED) return AudioEnvironment.PAUSED
         if (runPhase == RunPhase.ATTRACT) return AudioEnvironment.MENU
         if (weather == WeatherType.STORM || stormIntensity > 0.25f) return AudioEnvironment.STORM
-        if (weather == WeatherType.WIND) return AudioEnvironment.WINDY
+        if (weather == WeatherType.WIND || weather == WeatherType.SNOW) return AudioEnvironment.WINDY
 
         val isNight = timePhase == TimeOfDayPhase.NIGHT
         val isSunset = timePhase == TimeOfDayPhase.SUNSET || timePhase == TimeOfDayPhase.SUNRISE

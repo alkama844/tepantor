@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -26,16 +27,14 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Stars
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -44,16 +43,19 @@ import androidx.compose.ui.unit.sp
 import com.android.nafijrahaman.tepantor.R
 import com.android.nafijrahaman.tepantor.data.models.AppLanguage
 import com.android.nafijrahaman.tepantor.data.models.WorldCatalog
+import com.android.nafijrahaman.tepantor.ui.components.FantasyOrnamentalDivider
+import com.android.nafijrahaman.tepantor.ui.components.FantasyPanel
+import com.android.nafijrahaman.tepantor.ui.components.FantasyPrimaryButton
+import com.android.nafijrahaman.tepantor.ui.components.FantasySecondaryButton
+import com.android.nafijrahaman.tepantor.ui.theme.AntiqueBronze
 import com.android.nafijrahaman.tepantor.ui.theme.BengaliFontFamily
 import com.android.nafijrahaman.tepantor.ui.theme.DuskObsidian
-import com.android.nafijrahaman.tepantor.ui.theme.DuskSurface
 import com.android.nafijrahaman.tepantor.ui.theme.DuskSurfaceVariant
-import com.android.nafijrahaman.tepantor.ui.theme.EnchantedTeal
+import com.android.nafijrahaman.tepantor.ui.theme.EmeraldCanopy
 import com.android.nafijrahaman.tepantor.ui.theme.GoldenHorizon
 import com.android.nafijrahaman.tepantor.ui.theme.HorizonMist
 import com.android.nafijrahaman.tepantor.ui.theme.HorizonSand
 import com.android.nafijrahaman.tepantor.ui.theme.JetBrainsMonoFont
-import com.android.nafijrahaman.tepantor.ui.theme.MutedOutline
 import com.android.nafijrahaman.tepantor.ui.viewmodel.LastRunBanner
 
 @Composable
@@ -73,25 +75,20 @@ fun PauseOverlay(
     } else {
         MaterialTheme.typography.headlineMedium
     }
-    val btnStyle = if (isBn) {
-        MaterialTheme.typography.labelLarge.copy(fontFamily = BengaliFontFamily, fontSize = 13.sp, letterSpacing = 0.sp)
-    } else {
-        MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp)
-    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(DuskObsidian.copy(alpha = 0.72f))
+            .background(DuskObsidian.copy(alpha = 0.74f))
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(20.dp),
         contentAlignment = Alignment.Center
     ) {
-        Surface(
+        FantasyPanel(
             modifier = Modifier.widthIn(max = 440.dp),
-            color = DuskSurface,
-            shape = RoundedCornerShape(22.dp),
-            border = BorderStroke(1.dp, GoldenHorizon.copy(alpha = 0.45f))
+            borderColor = GoldenHorizon.copy(alpha = 0.65f),
+            borderWidth = 1.2.dp,
+            cornerRadius = 22.dp
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -109,72 +106,55 @@ fun PauseOverlay(
                     fontSize = 12.sp,
                     color = HorizonMist
                 )
+                FantasyOrnamentalDivider()
 
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Button(
+                FantasyPrimaryButton(
+                    text = stringResource(R.string.pause_resume),
+                    icon = Icons.Rounded.PlayArrow,
                     onClick = onResume,
+                    isBn = isBn,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp)
-                        .testTag("pause_resume_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = GoldenHorizon,
-                        contentColor = DuskObsidian
-                    )
-                ) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.pause_resume))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.pause_resume), style = btnStyle)
-                }
+                        .testTag("pause_resume_button")
+                )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    OutlinedButton(
+                    FantasySecondaryButton(
+                        text = stringResource(R.string.pause_restart),
+                        icon = Icons.Rounded.Refresh,
                         onClick = onRestart,
+                        isBn = isBn,
                         modifier = Modifier
                             .weight(1f)
-                            .height(48.dp)
                             .testTag("pause_restart_button"),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, MutedOutline)
-                    ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.pause_restart), modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.pause_restart), style = btnStyle)
-                    }
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+                    )
 
-                    OutlinedButton(
+                    FantasySecondaryButton(
+                        text = stringResource(R.string.pause_settings),
+                        icon = Icons.Rounded.Settings,
                         onClick = onSettings,
+                        isBn = isBn,
                         modifier = Modifier
                             .weight(1f)
-                            .height(48.dp)
                             .testTag("pause_settings_button"),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, MutedOutline)
-                    ) {
-                        Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.pause_settings), modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.pause_settings), style = btnStyle)
-                    }
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+                    )
                 }
 
-                OutlinedButton(
+                FantasySecondaryButton(
+                    text = stringResource(R.string.pause_main_menu),
+                    icon = Icons.Rounded.Home,
                     onClick = onMainMenu,
+                    isBn = isBn,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
-                        .testTag("pause_main_menu_button"),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, MutedOutline)
-                ) {
-                    Icon(Icons.Rounded.Home, contentDescription = stringResource(R.string.pause_main_menu), modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.pause_main_menu), style = btnStyle)
-                }
+                        .testTag("pause_main_menu_button")
+                )
             }
         }
     }
@@ -193,32 +173,27 @@ fun RunResultOverlay(
     val result = banner.result
     val unlocks = banner.unlocks
     val world = WorldCatalog.byId(result.worldId)
-    val accent = if (result.missionCompleted) EnchantedTeal else GoldenHorizon
+    val accent = if (result.missionCompleted) EmeraldCanopy else GoldenHorizon
 
     val titleStyle = if (isBn) {
         MaterialTheme.typography.headlineMedium.copy(fontFamily = BengaliFontFamily, letterSpacing = 0.sp)
     } else {
         MaterialTheme.typography.headlineMedium
     }
-    val btnStyle = if (isBn) {
-        MaterialTheme.typography.labelLarge.copy(fontFamily = BengaliFontFamily, fontSize = 13.sp, letterSpacing = 0.sp)
-    } else {
-        MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp)
-    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(DuskObsidian.copy(alpha = 0.78f))
+            .background(DuskObsidian.copy(alpha = 0.80f))
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(20.dp),
         contentAlignment = Alignment.Center
     ) {
-        Surface(
-            modifier = Modifier.widthIn(max = 560.dp),
-            color = DuskSurface,
-            shape = RoundedCornerShape(22.dp),
-            border = BorderStroke(1.2.dp, accent.copy(alpha = 0.6f))
+        FantasyPanel(
+            modifier = Modifier.widthIn(max = 580.dp),
+            borderColor = accent.copy(alpha = 0.72f),
+            borderWidth = 1.3.dp,
+            cornerRadius = 22.dp
         ) {
             Column(
                 modifier = Modifier.padding(22.dp),
@@ -280,14 +255,33 @@ fun RunResultOverlay(
                     }
                 }
 
-                // Single-run result metrics
+                FantasyOrnamentalDivider(color = accent.copy(alpha = 0.5f))
+
+                // Single-run result metrics (2 clean compact rows for landscape clarity)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     ResultStatChip(stringResource(R.string.hud_score), result.score.toString(), isBn, Modifier.weight(1f))
                     ResultStatChip(stringResource(R.string.hud_distance), "${result.distanceMeters}m", isBn, Modifier.weight(1f))
+                    ResultStatChip(
+                        stringResource(R.string.result_worlds_visited),
+                        result.worldsVisited.size.coerceAtLeast(1).toString(),
+                        isBn,
+                        Modifier.weight(1f).testTag("result_worlds_visited_value")
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     ResultStatChip(stringResource(R.string.result_fragments), result.fragmentsCollected.toString(), isBn, Modifier.weight(1f))
+                    ResultStatChip(
+                        stringResource(R.string.result_powers_collected),
+                        result.powersCollected.toString(),
+                        isBn,
+                        Modifier.weight(1f).testTag("result_powers_collected_value")
+                    )
                     ResultStatChip(stringResource(R.string.result_flips), "${result.flipsLanded} (${result.bestCombo}x)", isBn, Modifier.weight(1f))
                 }
 
@@ -295,16 +289,16 @@ fun RunResultOverlay(
                 if (unlocks.newlyUnlockedAbilities.isNotEmpty() || unlocks.newlyUnlockedWorlds.isNotEmpty()) {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        color = DuskSurfaceVariant,
+                        color = DuskObsidian.copy(alpha = 0.65f),
                         shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, EnchantedTeal.copy(alpha = 0.6f))
+                        border = BorderStroke(1.dp, EmeraldCanopy.copy(alpha = 0.65f))
                     ) {
                         Row(
                             modifier = Modifier.padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Icon(Icons.Rounded.Stars, contentDescription = null, tint = EnchantedTeal, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Rounded.Stars, contentDescription = null, tint = EmeraldCanopy, modifier = Modifier.size(22.dp))
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 unlocks.newlyUnlockedWorlds.forEach { worldId ->
                                     val wName = WorldCatalog.byId(worldId).displayName(language)
@@ -326,7 +320,7 @@ fun RunResultOverlay(
                                         } else {
                                             MaterialTheme.typography.titleMedium
                                         },
-                                        color = EnchantedTeal
+                                        color = EmeraldCanopy
                                     )
                                 }
                             }
@@ -339,54 +333,40 @@ fun RunResultOverlay(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    OutlinedButton(
+                    FantasySecondaryButton(
+                        text = stringResource(R.string.result_main_menu),
+                        icon = Icons.Rounded.Home,
                         onClick = onMainMenu,
+                        isBn = isBn,
                         modifier = Modifier
                             .weight(1f)
-                            .height(48.dp)
                             .testTag("result_main_menu_button"),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, MutedOutline)
-                    ) {
-                        Icon(Icons.Rounded.Home, contentDescription = stringResource(R.string.result_main_menu), modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.result_main_menu), style = btnStyle)
-                    }
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
+                    )
 
-                    Button(
+                    FantasyPrimaryButton(
+                        text = stringResource(R.string.result_retry),
+                        icon = Icons.Rounded.Refresh,
                         onClick = onRetry,
+                        isBn = isBn,
                         modifier = Modifier
                             .weight(1f)
-                            .height(48.dp)
                             .testTag("result_retry_button"),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = GoldenHorizon,
-                            contentColor = DuskObsidian
-                        )
-                    ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.result_retry), modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.result_retry), style = btnStyle)
-                    }
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+                    )
 
                     if (result.missionCompleted && canContinueNextMission) {
-                        Button(
+                        FantasyPrimaryButton(
+                            text = stringResource(R.string.result_continue),
+                            icon = Icons.AutoMirrored.Rounded.ArrowForward,
                             onClick = onContinue,
+                            isBn = isBn,
+                            accentGradient = listOf(Color(0xFF7BE8B4), EmeraldCanopy, Color(0xFF2D9C6C)),
                             modifier = Modifier
                                 .weight(1.1f)
-                                .height(48.dp)
                                 .testTag("result_continue_button"),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = EnchantedTeal,
-                                contentColor = DuskObsidian
-                            )
-                        ) {
-                            Text(stringResource(R.string.result_continue), style = btnStyle)
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = stringResource(R.string.result_continue), modifier = Modifier.size(18.dp))
-                        }
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+                        )
                     }
                 }
             }
@@ -398,8 +378,9 @@ fun RunResultOverlay(
 private fun ResultStatChip(label: String, value: String, isBn: Boolean, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        color = DuskSurfaceVariant,
-        shape = RoundedCornerShape(12.dp)
+        color = DuskSurfaceVariant.copy(alpha = 0.85f),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, AntiqueBronze.copy(alpha = 0.45f))
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),

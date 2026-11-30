@@ -16,10 +16,10 @@ enum class WorldId(val key: String) {
 }
 
 enum class WorldPhase(val label: String, val bengaliLabel: String) {
-    NATURAL("Natural", "প্রাকৃতিক"),
-    MAGICAL("Magical", "মায়াবী"),
-    FUTURISTIC("Futuristic", "আধুনিক"),
-    FUSION("Convergence", "মহাসংগমে");
+    NATURAL("Sunlit Desert", "রৌদ্রস্নাত মরু"),
+    MAGICAL("Living Forest", "সবুজ অরণ্য"),
+    FUTURISTIC("Alpine Peaks", "হিমালয় শিখর"),
+    FUSION("Ancient Realm", "প্রাচীন রাজ্য");
 
     fun localizedLabel(language: AppLanguage): String =
         if (language == AppLanguage.BENGALI) bengaliLabel else label
@@ -38,9 +38,10 @@ enum class TimeOfDayPhase(val label: String, val bengaliLabel: String) {
 
 enum class WeatherType(val label: String, val bengaliLabel: String) {
     CLEAR("Clear Sky", "পরিষ্কার আকাশ"),
-    WIND("Desert Wind", "মরু-বাতাস"),
-    FOG("Horizon Mist", "দিগন্ত কুয়াশা"),
-    RAIN("Twilight Rain", "সন্ধ্যার বৃষ্টি"),
+    WIND("Mountain Wind", "প্রবল বাতাস"),
+    FOG("Valley Mist", "উপত্যকার কুয়াশা"),
+    RAIN("Forest Rain", "অরণ্য বৃষ্টি"),
+    SNOW("Alpine Snow", "তুষারপাত"),
     STORM("Horizon Storm", "দিগন্ত ঝড়");
 
     fun localizedLabel(language: AppLanguage): String =
@@ -158,10 +159,10 @@ object WorldCatalog {
             index = 0,
             englishName = "Golden Dunes",
             bengaliName = "সোনালী প্রান্তর",
-            subtitle = "Sunlit Dunes & Sandstone Ruins",
-            bengaliSubtitle = "রৌদ্রস্নাত বালিয়াড়ি ও প্রাচীন ধ্বংসাবশেষ",
-            storyLore = "Sun-warmed dunes and quiet sandstone arches where the journey begins.",
-            bengaliLore = "রোদমাখা বালিয়াড়ি আর প্রাচীন তোরণের মধ্য দিয়ে শুরু হয় এই যাত্রা।",
+            subtitle = "Warm Amber Sands & Desert Ruins",
+            bengaliSubtitle = "সোনালী বালিয়াড়ি ও প্রাচীন মরু-তোরণ",
+            storyLore = "Sun-warmed dunes, sandstone arches, and golden winds where the journey begins.",
+            bengaliLore = "রোদমাখা সোনালী বালিয়াড়ি আর প্রাচীন বেলেপাথরের তোরণ পেরিয়ে শুরু হয় এই যাত্রা।",
             phase = WorldPhase.NATURAL,
             unlockRequirement = WorldUnlockRequirement(
                 minSingleRunDistanceMeters = 0,
@@ -176,28 +177,28 @@ object WorldCatalog {
             hazardDensity = 0.22f,
             weatherPool = listOf(WeatherType.CLEAR, WeatherType.WIND, WeatherType.FOG, WeatherType.STORM),
             initialTimePhase = TimeOfDayPhase.SUNSET,
-            artworkResId = R.drawable.img_world_golden_dunes_1795960995556,
+            artworkResId = R.drawable.img_vista_golden_dunes_1796033585682,
             palette = WorldPalette(
-                farMountain = RgbColor(0.52f, 0.31f, 0.32f),
-                midMountain = RgbColor(0.39f, 0.22f, 0.26f),
-                nearRidge = RgbColor(0.26f, 0.15f, 0.19f),
-                terrainFill = RgbColor(0.16f, 0.09f, 0.13f),
-                terrainCrest = RgbColor(0.94f, 0.72f, 0.38f),
-                ruinTone = RgbColor(0.50f, 0.32f, 0.25f),
-                accentGlow = RgbColor(0.98f, 0.78f, 0.40f),
-                particleTint = RgbColor(0.96f, 0.80f, 0.56f),
-                skyTintBias = RgbColor(1.00f, 0.96f, 0.90f)
+                farMountain = RgbColor(0.56f, 0.36f, 0.28f),
+                midMountain = RgbColor(0.45f, 0.27f, 0.20f),
+                nearRidge = RgbColor(0.32f, 0.19f, 0.14f),
+                terrainFill = RgbColor(0.24f, 0.14f, 0.10f),
+                terrainCrest = RgbColor(0.95f, 0.74f, 0.40f),
+                ruinTone = RgbColor(0.62f, 0.42f, 0.28f),
+                accentGlow = RgbColor(0.99f, 0.80f, 0.42f),
+                particleTint = RgbColor(0.96f, 0.82f, 0.56f),
+                skyTintBias = RgbColor(1.00f, 0.96f, 0.88f)
             )
         ),
         WorldConfig(
             id = WorldId.ENCHANTED_WILDS,
             index = 1,
-            englishName = "Enchanted Wilds",
-            bengaliName = "মায়াবী অরণ্য",
-            subtitle = "Luminous Canopy & Mist Valleys",
-            bengaliSubtitle = "আলোকিত অরণ্য ও কুয়াশাঘেরা উপত্যকা",
-            storyLore = "A calm emerald forest glowing softly beneath mist-veiled ravines.",
-            bengaliLore = "কুয়াশাঘেরা উপত্যকায় নরম আলোয় জেগে থাকা শান্ত সবুজ অরণ্য।",
+            englishName = "Emerald Forest",
+            bengaliName = "পান্না অরণ্য",
+            subtitle = "Sunlit Canopy, Moss & Forest Trails",
+            bengaliSubtitle = "রোদমাখা সবুজ অরণ্য ও শ্যাওলাধরা পাহাড়ি পথ",
+            storyLore = "Towering emerald pines, sunlit mossy ridges, and living woodland trails.",
+            bengaliLore = "সূর্যালোকে ঝলমলে পান্না-সবুজ অরণ্য, শ্যাওলাধরা পাথর আর পাখির কলতানে মুখর উপত্যকা।",
             phase = WorldPhase.MAGICAL,
             unlockRequirement = WorldUnlockRequirement(
                 minSingleRunDistanceMeters = GameConfig.WORLD_2_UNLOCK_METERS,
@@ -211,29 +212,29 @@ object WorldCatalog {
             gapFrequency = 0.19f,
             hazardDensity = 0.26f,
             weatherPool = listOf(WeatherType.CLEAR, WeatherType.FOG, WeatherType.RAIN, WeatherType.WIND),
-            initialTimePhase = TimeOfDayPhase.NIGHT,
-            artworkResId = R.drawable.img_world_enchanted_wilds_1795960997431,
+            initialTimePhase = TimeOfDayPhase.MORNING,
+            artworkResId = R.drawable.img_vista_emerald_forest_1796033588243,
             palette = WorldPalette(
-                farMountain = RgbColor(0.11f, 0.26f, 0.30f),
-                midMountain = RgbColor(0.08f, 0.19f, 0.24f),
-                nearRidge = RgbColor(0.05f, 0.14f, 0.18f),
-                terrainFill = RgbColor(0.04f, 0.10f, 0.14f),
-                terrainCrest = RgbColor(0.32f, 0.86f, 0.74f),
-                ruinTone = RgbColor(0.16f, 0.40f, 0.42f),
-                accentGlow = RgbColor(0.34f, 0.92f, 0.78f),
-                particleTint = RgbColor(0.48f, 0.95f, 0.84f),
-                skyTintBias = RgbColor(0.86f, 0.98f, 0.95f)
+                farMountain = RgbColor(0.18f, 0.34f, 0.28f),
+                midMountain = RgbColor(0.14f, 0.29f, 0.21f),
+                nearRidge = RgbColor(0.10f, 0.22f, 0.14f),
+                terrainFill = RgbColor(0.12f, 0.16f, 0.11f),
+                terrainCrest = RgbColor(0.46f, 0.74f, 0.36f),
+                ruinTone = RgbColor(0.32f, 0.39f, 0.31f),
+                accentGlow = RgbColor(0.95f, 0.86f, 0.46f),
+                particleTint = RgbColor(0.62f, 0.86f, 0.44f),
+                skyTintBias = RgbColor(0.94f, 1.00f, 0.90f)
             )
         ),
         WorldConfig(
             id = WorldId.NEON_FRONTIER,
             index = 2,
-            englishName = "Neon Frontier",
-            bengaliName = "ভবিষ্যৎ দিগন্ত",
-            subtitle = "Twilight Skyways & Horizon Towers",
-            bengaliSubtitle = "গোধূলি আকাশপথ ও দিগন্ত মিনার",
-            storyLore = "Serene elevated pathways stretching over quiet twilight valleys.",
-            bengaliLore = "গোধূলি উপত্যকার ওপর দিয়ে বয়ে যাওয়া শান্ত আলোর আকাশপথ।",
+            englishName = "Frozen Peaks",
+            bengaliName = "তুষার শিখর",
+            subtitle = "Glacial Ridges & Drifting Snow",
+            bengaliSubtitle = "বরফঢাকা গিরিশৃঙ্গ ও শীতল তুষারবাতাস",
+            storyLore = "Crisp alpine spires, frost-carved slate cliffs, and drifting mountain snow.",
+            bengaliLore = "বরফে মোড়া নীলচে গিরিশৃঙ্গ, হিমেল কুয়াশা আর তুষারপাতের শান্ত প্রান্তর।",
             phase = WorldPhase.FUTURISTIC,
             unlockRequirement = WorldUnlockRequirement(
                 minSingleRunDistanceMeters = GameConfig.WORLD_3_UNLOCK_METERS,
@@ -243,33 +244,33 @@ object WorldCatalog {
             baseSpeed = 4.9f,
             maxSpeed = 8.4f,
             gravityScale = 1.0f,
-            slopeAmplitude = 1.38f,
+            slopeAmplitude = 1.48f,
             gapFrequency = 0.23f,
             hazardDensity = 0.30f,
-            weatherPool = listOf(WeatherType.CLEAR, WeatherType.RAIN, WeatherType.FOG, WeatherType.STORM),
-            initialTimePhase = TimeOfDayPhase.NIGHT,
-            artworkResId = R.drawable.img_world_neon_frontier_1795960996657,
+            weatherPool = listOf(WeatherType.SNOW, WeatherType.CLEAR, WeatherType.FOG, WeatherType.WIND, WeatherType.STORM),
+            initialTimePhase = TimeOfDayPhase.MORNING,
+            artworkResId = R.drawable.img_vista_frozen_peaks_1796033589965,
             palette = WorldPalette(
-                farMountain = RgbColor(0.12f, 0.15f, 0.28f),
-                midMountain = RgbColor(0.09f, 0.11f, 0.22f),
-                nearRidge = RgbColor(0.06f, 0.08f, 0.17f),
-                terrainFill = RgbColor(0.05f, 0.06f, 0.13f),
-                terrainCrest = RgbColor(0.26f, 0.82f, 0.96f),
-                ruinTone = RgbColor(0.18f, 0.24f, 0.40f),
-                accentGlow = RgbColor(0.32f, 0.86f, 0.96f),
-                particleTint = RgbColor(0.96f, 0.74f, 0.40f),
-                skyTintBias = RgbColor(0.88f, 0.92f, 1.00f)
+                farMountain = RgbColor(0.36f, 0.48f, 0.62f),
+                midMountain = RgbColor(0.24f, 0.34f, 0.46f),
+                nearRidge = RgbColor(0.16f, 0.23f, 0.33f),
+                terrainFill = RgbColor(0.14f, 0.19f, 0.27f),
+                terrainCrest = RgbColor(0.88f, 0.94f, 0.99f),
+                ruinTone = RgbColor(0.54f, 0.68f, 0.80f),
+                accentGlow = RgbColor(0.68f, 0.90f, 1.00f),
+                particleTint = RgbColor(0.92f, 0.96f, 1.00f),
+                skyTintBias = RgbColor(0.88f, 0.95f, 1.00f)
             )
         ),
         WorldConfig(
             id = WorldId.BEYOND_HORIZON,
             index = 3,
-            englishName = "Beyond the Horizon",
-            bengaliName = "তেপান্তরের ওপারে",
-            subtitle = "Where Earth, Sky & Light Meet",
-            bengaliSubtitle = "মাটি, আকাশ ও আলোর মিলনভূমি",
-            storyLore = "The boundless field at the edge of worlds bathed in golden dawn.",
-            bengaliLore = "সোনালী ভোরের আলোয় ভরা জগতের শেষ প্রান্তের অনন্ত প্রান্তর।",
+            englishName = "Forgotten Kingdom",
+            bengaliName = "বিস্মৃত রাজ্য",
+            subtitle = "Bronze Aqueducts & Sunset Ruins",
+            bengaliSubtitle = "প্রাচীন প্রস্তর তোরণ ও গোধূলির উপত্যকা",
+            storyLore = "Monumental weathered stone arches and gilded valleys at the edge of Tepantor.",
+            bengaliLore = "গোধূলির সোনালী আভায় মোড়া প্রাচীন প্রস্তর তোরণ আর তেপান্তরের শেষ সীমানার বিস্মৃত রাজ্য।",
             phase = WorldPhase.FUSION,
             unlockRequirement = WorldUnlockRequirement(
                 minSingleRunDistanceMeters = GameConfig.WORLD_4_UNLOCK_METERS,
@@ -283,18 +284,18 @@ object WorldCatalog {
             gapFrequency = 0.24f,
             hazardDensity = 0.32f,
             weatherPool = listOf(WeatherType.CLEAR, WeatherType.WIND, WeatherType.FOG, WeatherType.STORM),
-            initialTimePhase = TimeOfDayPhase.SUNRISE,
-            artworkResId = R.drawable.img_world_beyond_horizon_1795960998196,
+            initialTimePhase = TimeOfDayPhase.SUNSET,
+            artworkResId = R.drawable.img_vista_forgotten_kingdom_1796033589962,
             palette = WorldPalette(
-                farMountain = RgbColor(0.24f, 0.18f, 0.38f),
-                midMountain = RgbColor(0.16f, 0.13f, 0.29f),
-                nearRidge = RgbColor(0.11f, 0.09f, 0.22f),
-                terrainFill = RgbColor(0.08f, 0.07f, 0.17f),
-                terrainCrest = RgbColor(0.96f, 0.78f, 0.44f),
-                ruinTone = RgbColor(0.32f, 0.38f, 0.52f),
-                accentGlow = RgbColor(0.46f, 0.96f, 0.94f),
-                particleTint = RgbColor(1.00f, 0.88f, 0.56f),
-                skyTintBias = RgbColor(0.96f, 0.92f, 1.00f)
+                farMountain = RgbColor(0.38f, 0.26f, 0.28f),
+                midMountain = RgbColor(0.28f, 0.20f, 0.21f),
+                nearRidge = RgbColor(0.20f, 0.15f, 0.14f),
+                terrainFill = RgbColor(0.16f, 0.13f, 0.12f),
+                terrainCrest = RgbColor(0.86f, 0.69f, 0.42f),
+                ruinTone = RgbColor(0.58f, 0.47f, 0.35f),
+                accentGlow = RgbColor(0.98f, 0.78f, 0.42f),
+                particleTint = RgbColor(0.98f, 0.82f, 0.50f),
+                skyTintBias = RgbColor(1.00f, 0.92f, 0.84f)
             )
         )
     )

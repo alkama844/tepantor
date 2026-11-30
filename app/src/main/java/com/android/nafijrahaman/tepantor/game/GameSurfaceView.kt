@@ -27,7 +27,7 @@ class GameSurfaceView(
     init {
         setEGLContextClientVersion(2)
         preserveEGLContextOnPause = true
-        gameRenderer = GameRenderer(engine, onHudSnapshot)
+        gameRenderer = GameRenderer(context.applicationContext, engine, onHudSnapshot)
         setRenderer(gameRenderer)
         renderMode = RENDERMODE_CONTINUOUSLY
     }

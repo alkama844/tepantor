@@ -44,11 +44,11 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: TepantorViewModel by viewModels()
     private var gameSurfaceView: GameSurfaceView? = null
+    private var glSurfacePaused: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        configureImmersiveLandscapeWindow()
 
         val surfaceView = GameSurfaceView(
             context = this,
@@ -67,6 +67,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            configureImmersiveLandscapeWindow()
+        }
+    }
+
     private fun configureImmersiveLandscapeWindow() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val controller = WindowInsetsControllerCompat(window, window.decorView)
@@ -76,14 +83,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        configureImmersiveLandscapeWindow()
-        gameSurfaceView?.onResume()
+        if (glSurfacePaused) {
+            gameSurfaceView?.onResume()
+            glSurfacePaused = false
+        }
         viewModel.onAppResume()
     }
 
     override fun onPause() {
         viewModel.onAppPause()
         gameSurfaceView?.onPause()
+        glSurfacePaused = true
         super.onPause()
     }
 

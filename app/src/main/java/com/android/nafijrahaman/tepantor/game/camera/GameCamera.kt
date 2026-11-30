@@ -48,14 +48,23 @@ class GameCamera {
         shakeIntensity = maxOf(shakeIntensity, amount.coerceIn(0f, 0.26f))
     }
 
-    fun update(dt: Float, playerX: Float, playerY: Float, playerVx: Float, groundY: Float, reducedMotion: Boolean) {
+    fun update(
+        dt: Float,
+        playerX: Float,
+        playerY: Float,
+        playerVx: Float,
+        groundY: Float,
+        reducedMotion: Boolean,
+        fallingInChasm: Boolean = false
+    ) {
         // Generous look-ahead so upcoming dunes & obstacles are always clearly visible
         val speedNorm = ((playerVx - 5.5f) / 14f).coerceIn(0f, 1f)
         val lookAhead = virtualWidth * (0.24f + speedNorm * 0.05f)
-        val targetX = playerX + lookAhead
+        val targetX = if (fallingInChasm) playerX + virtualWidth * 0.14f else playerX + lookAhead
 
         val altitudeAboveGround = (playerY - groundY).coerceAtLeast(0f)
-        val targetY = groundY + 1.75f + altitudeAboveGround * 0.42f
+        val fallOffset = if (fallingInChasm) (playerY - groundY).coerceIn(-2.2f, 0f) * 0.45f else 0f
+        val targetY = groundY + 1.75f + altitudeAboveGround * 0.42f + fallOffset
 
         val targetZoom = if (reducedMotion) {
             1.0f

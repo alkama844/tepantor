@@ -70,6 +70,7 @@ class TepantorViewModel(application: Application) : AndroidViewModel(application
         },
         onFirstJumpPerformed = { markTutorialCompleted() },
         onDistanceMilestoneReached = { distMeters -> handleLiveDistanceMilestone(distMeters) },
+        unlockedWorldsProvider = { progress.value.unlockedWorldIds },
         onRunEnded = { result -> handleRunEnded(result) }
     )
 

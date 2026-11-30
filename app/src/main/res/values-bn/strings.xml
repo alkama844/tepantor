@@ -19,6 +19,8 @@
     <string name="hud_surge">গতি</string>
     <string name="hud_surging">সক্রিয়</string>
     <string name="hud_world_unlocked">নতুন জগৎ উন্মুক্ত: %1$s</string>
+    <string name="hud_world_entering">প্রবেশ করছেন: %1$s</string>
+    <string name="hud_rocket_warning">সাবধান</string>
 
     <!-- Pause & Results -->
     <string name="pause_title">বিরতি</string>
@@ -34,6 +36,8 @@
     <string name="result_main_menu">মূল মেনু</string>
     <string name="result_fragments">শক্তি-কণা</string>
     <string name="result_flips">উল্টানো</string>
+    <string name="result_worlds_visited">জগৎ ভ্রমণ</string>
+    <string name="result_powers_collected">জাদুশক্তি</string>
     <string name="result_ability_unlocked">নতুন ক্ষমতা: %1$s</string>
     <string name="result_world_unlocked">জগৎ উন্মুক্ত: %1$s</string>
 
@@ -79,12 +83,14 @@
     <string name="settings_accessibility">সহজলভ্যতা</string>
     <string name="settings_audio">অডিও</string>
     <string name="settings_reset_save">ডেটা মুছুন</string>
+    <string name="settings_quality_auto">স্বয়ংক্রিয়</string>
     <string name="settings_quality_low">নিম্ন</string>
     <string name="settings_quality_medium">মধ্যম</string>
     <string name="settings_quality_high">উচ্চ</string>
+    <string name="settings_graphics_auto_desc">ডিভাইসের সক্ষমতা অনুযায়ী দৃশ্যমানতা, কণা ও আলোর মান স্বয়ংক্রিয়ভাবে সামঞ্জস্য করে।</string>
     <string name="settings_control_one_touch">এক-স্পর্শ</string>
     <string name="settings_control_dual_zone">দ্বৈত-অংশ</string>
-    <string name="settings_control_one_touch_desc">লাফাতে ট্যাপ করুন। শূন্যে চেপে ধরলে উল্টানো বা গ্লাইড হবে। ডানে সোয়াইপে গতি বাড়বে।</string>
+    <string name="settings_control_one_touch_desc">লাফাতে ট্যাপ করুন। নিচু বাধার নিচ দিয়ে স্লাইড করতে নিচে সোয়াইপ করুন। শূন্যে চেপে ধরলে উল্টানো বা গ্লাইড হবে।</string>
     <string name="settings_control_dual_zone_desc">ডান পাশে লাফ ও গ্লাইড। বাম পাশে আকাশে উল্টানো।</string>
     <string name="settings_reduced_motion">কম কম্পন</string>
     <string name="settings_reduced_motion_desc">ক্যামেরা কাঁপুনি ও ঝড়ের ঝলকানি কমায়</string>
@@ -104,7 +110,7 @@
     <!-- Dialogs -->
     <string name="controls_guide_title">নিয়ন্ত্রণ নির্দেশিকা</string>
     <string name="controls_guide_line_1">• লাফাতে পর্দার যেকোনো জায়গায় ট্যাপ করুন। একটু চেপে ধরলে বেশি উঁচুতে লাফাবে।</string>
-    <string name="controls_guide_line_2">• শূন্যে থাকা অবস্থায় চেপে ধরলে উল্টানো বা গ্লাইড হবে।</string>
+    <string name="controls_guide_line_2">• নিচু ডাল বা খিলানের নিচে স্লাইড করতে নিচে সোয়াইপ করুন। শূন্যে চেপে ধরলে উল্টানো বা গ্লাইড হবে।</string>
     <string name="controls_guide_line_3">• শক্তি পূর্ণ হলে ডানে সোয়াইপ করুন বা গতি বোতামে ট্যাপ করুন।</string>
     <string name="controls_guide_line_4">• দ্বৈত-অংশ মোডে ডান পাশে লাফ ও বাম পাশে উল্টানো নিয়ন্ত্রণ করুন।</string>
     <string name="dialog_done">সম্পন্ন</string>

@@ -1,5 +1,6 @@
 package com.android.nafijrahaman.tepantor.game.rendering
 
+import android.content.Context
 import android.opengl.GLES20
 import android.opengl.GLSurfaceView
 import android.opengl.Matrix
@@ -10,16 +11,21 @@ import javax.microedition.khronos.opengles.GL10
 
 /**
  * OpenGL ES 2.0 GLSurfaceView.Renderer bridging hardware-accelerated rendering with GameEngine.
- * Keeps allocations out of onDrawFrame and throttles HUD snapshot updates to Compose.
+ * Manages hand-painted world vista textures, adaptive FPS-aware graphics scaling,
+ * and throttled HUD snapshot emission to Compose without per-frame allocations.
  */
 class GameRenderer(
+    appContext: Context,
     private val engine: GameEngine,
     private val onHudSnapshot: (HudSnapshot) -> Unit
 ) : GLSurfaceView.Renderer {
 
-    private val batch = DynamicBatch2D(maxTriangles = 6400)
-    private val backdropRenderer = WorldBackdropRenderer()
-    private val entityRenderer = EntityRenderer()
+    private val batch = DynamicBatch2D(maxTriangles = 10240)
+    private val textureManager = TextureManager(appContext)
+    private val adaptiveGraphics = AdaptiveGraphicsController()
+    private val livingSceneryRenderer = LivingSceneryRenderer()
+    private val backdropRenderer = WorldBackdropRenderer(livingSceneryRenderer)
+    private val entityRenderer = EntityRenderer(livingSceneryRenderer)
 
     private val screenMvp = FloatArray(16)
     private val worldMvp = FloatArray(16)
@@ -32,6 +38,7 @@ class GameRenderer(
     private var fpsFrameCounter: Int = 0
     private var fpsClock: Float = 0f
     private var measuredFps: Int = 60
+    private var renderedFrameCount: Int = 0
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         GLES20.glClearColor(0.07f, 0.05f, 0.11f, 1.0f)
@@ -39,6 +46,8 @@ class GameRenderer(
         GLES20.glEnable(GLES20.GL_BLEND)
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
         batch.initGl()
+        textureManager.onGlContextRecreated()
+        renderedFrameCount = 0
         lastFrameNanos = System.nanoTime()
     }
 
@@ -57,6 +66,8 @@ class GameRenderer(
         lastFrameNanos = now
         val dt = rawDt.coerceIn(0f, 0.05f)
         visualClock += dt
+        val frameIndex = renderedFrameCount
+        if (renderedFrameCount < 10) renderedFrameCount++
 
         // Measure smoothed FPS
         fpsFrameCounter++
@@ -67,6 +78,15 @@ class GameRenderer(
             fpsClock = 0f
         }
 
+        // Update adaptive graphics tier (honors manual overrides or adapts dynamically in AUTO)
+        val effectiveQuality = adaptiveGraphics.update(
+            requestedQuality = engine.settings.graphicsQuality,
+            measuredFps = measuredFps,
+            dt = dt
+        )
+        engine.particles.quality = effectiveQuality
+        engine.effectiveRenderQuality = effectiveQuality
+
         // Advance simulation
         engine.update(dt)
 
@@ -74,19 +94,33 @@ class GameRenderer(
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
 
         val cam = engine.camera
+        val transition = engine.worldTransition
+        val prevWorld = if (transition.blendProgress < 0.995f && transition.previousWorldId != engine.worldConfig.id) {
+            com.android.nafijrahaman.tepantor.data.models.WorldCatalog.byId(transition.previousWorldId)
+        } else {
+            null
+        }
         backdropRenderer.render(
             batch = batch,
+            textureManager = textureManager,
             screenMvp = screenMvp,
             aspect = surfaceAspect,
             cameraX = cam.x,
+            cameraLeft = cam.left,
+            cameraRight = cam.right,
             world = engine.worldConfig,
             env = engine.environment,
-            quality = engine.settings.graphicsQuality,
-            clock = visualClock
+            scenery = engine.livingScenery,
+            rockets = engine.rockets,
+            quality = effectiveQuality,
+            clock = visualClock,
+            allowTextureUpload = frameIndex >= 2,
+            previousWorld = prevWorld,
+            transitionBlend = transition.blendProgress
         )
 
         Matrix.orthoM(worldMvp, 0, cam.left, cam.right, cam.bottom, cam.top, -1f, 1f)
-        entityRenderer.render(batch, worldMvp, engine)
+        entityRenderer.render(batch, worldMvp, engine, effectiveQuality)
 
         // Emit HUD snapshot at ~20 Hz to avoid needless Compose recompositions
         hudEmitAccumulator += dt
@@ -97,6 +131,7 @@ class GameRenderer(
     }
 
     fun release() {
+        textureManager.releaseGl()
         batch.releaseGl()
     }
 }

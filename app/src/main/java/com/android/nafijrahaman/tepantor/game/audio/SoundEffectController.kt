@@ -32,7 +32,7 @@ class SoundEffectController(private val context: Context) {
             .build()
         soundPool = sp
 
-        val cacheDir = File(context.cacheDir, "tepantor_sfx_v3").apply { mkdirs() }
+        val cacheDir = File(context.cacheDir, "tepantor_sfx_v5").apply { mkdirs() }
         for (cue in AudioCue.entries) {
             // Eagle call is handled strictly by optional bundled asset audio/eagle-call.wav (never synthesized)
             if (cue == AudioCue.EAGLE_CALL) continue
@@ -49,6 +49,7 @@ class SoundEffectController(private val context: Context) {
         if (settings.muted) return
         val vol = when (cue) {
             AudioCue.OWL_CALL, AudioCue.BIRD_FLUTTER -> settings.effectiveWildlifeGain() * 0.52f
+            AudioCue.FOX_CALL -> settings.effectiveWildlifeGain() * 0.46f
             AudioCue.THUNDER_DISTANT -> settings.effectiveWeatherGain() * 0.68f
             else -> settings.effectiveSfxGain()
         }.coerceIn(0f, 1f)
@@ -56,8 +57,8 @@ class SoundEffectController(private val context: Context) {
         val id = cueSoundIds[cue] ?: return
         val rate = when (cue) {
             AudioCue.COLLECT_FRAGMENT -> 0.96f + Random.nextFloat() * 0.14f
-            AudioCue.JUMP -> 0.97f + Random.nextFloat() * 0.06f
-            AudioCue.BIRD_FLUTTER -> 0.92f + Random.nextFloat() * 0.18f
+            AudioCue.JUMP, AudioCue.SLIDE -> 0.97f + Random.nextFloat() * 0.06f
+            AudioCue.BIRD_FLUTTER, AudioCue.FOX_CALL -> 0.92f + Random.nextFloat() * 0.16f
             else -> 1.0f
         }
         runCatching {
@@ -84,17 +85,27 @@ class SoundEffectController(private val context: Context) {
             AudioCue.UI_CLICK -> 0.055f
             AudioCue.LAND_SOFT -> 0.11f
             AudioCue.JUMP -> 0.16f
+            AudioCue.SLIDE -> 0.19f
             AudioCue.COLLECT_FRAGMENT -> 0.18f
             AudioCue.BIRD_FLUTTER -> 0.22f
             AudioCue.GLIDE_DEPLOY -> 0.24f
+            AudioCue.FOX_CALL -> 0.28f
             AudioCue.TRICK_COMPLETE, AudioCue.LAND_PERFECT -> 0.28f
             AudioCue.OBSTACLE_SMASH, AudioCue.CRASH -> 0.32f
+            AudioCue.POWER_COLLECT, AudioCue.TALISMAN_SHIELD -> 0.36f
             AudioCue.BOOST_START, AudioCue.COLLECT_ARTIFACT -> 0.38f
+            AudioCue.WIND_SPIRIT, AudioCue.CARPET_FLY, AudioCue.FOREST_BLESSING -> 0.44f
+            AudioCue.THUNDER_WAVE -> 0.46f
             AudioCue.OWL_CALL -> 0.56f
             AudioCue.MISSION_COMPLETE -> 0.58f
+            AudioCue.PHOENIX_REVIVE -> 0.62f
+            AudioCue.WORLD_TRANSITION -> 0.66f
             AudioCue.WORLD_UNLOCKED -> 0.68f
             AudioCue.THUNDER_DISTANT -> 0.95f
             AudioCue.EAGLE_CALL -> 0.05f
+            AudioCue.ROCKET_WARNING -> 0.24f
+            AudioCue.ROCKET_LAUNCH -> 0.36f
+            AudioCue.ROCKET_EXPLODE -> 0.42f
         }
         val count = (SAMPLE_RATE * durationSec).toInt().coerceAtLeast(256)
         val pcm = ShortArray(count)
@@ -109,6 +120,11 @@ class SoundEffectController(private val context: Context) {
                     val f = 230.0 + u * 290.0
                     sin(2.0 * PI * f * t) * 0.52 * env
                 }
+                AudioCue.SLIDE -> {
+                    // Crisp low whoosh + soft grit for crouching slide
+                    val f = 220.0 - u * 110.0
+                    (sin(2.0 * PI * f * t) * 0.28 + (rng.nextDouble() * 2 - 1) * 0.26) * env
+                }
                 AudioCue.LAND_SOFT -> {
                     val f = 135.0 - u * 65.0
                     (sin(2.0 * PI * f * t) * 0.46 + (rng.nextDouble() * 2 - 1) * 0.16) * exp(-u * 6.5)
@@ -121,6 +137,52 @@ class SoundEffectController(private val context: Context) {
                 }
                 AudioCue.COLLECT_ARTIFACT -> {
                     (sin(2.0 * PI * 587.33 * t) * 0.34 + sin(2.0 * PI * 880.0 * t) * 0.30 + sin(2.0 * PI * 1174.66 * t) * 0.22) * env
+                }
+                AudioCue.POWER_COLLECT -> {
+                    // Shimmering mystical folklore bell arpeggio
+                    val note = if (u < 0.35) 587.33 else if (u < 0.70) 783.99 else 1046.50
+                    (sin(2.0 * PI * note * t) * 0.36 + sin(2.0 * PI * note * 1.5 * t) * 0.22) * env
+                }
+                AudioCue.TALISMAN_SHIELD -> {
+                    // Resonant golden bronze ward shimmer
+                    (sin(2.0 * PI * 440.0 * t) * 0.34 + sin(2.0 * PI * 659.25 * t) * 0.30 + sin(2.0 * PI * 1318.5 * t) * 0.16) * env
+                }
+                AudioCue.CARPET_FLY -> {
+                    // Airy ascending magical carpet lift hum
+                    val f = 320.0 + u * 310.0
+                    (sin(2.0 * PI * f * t) * 0.32 + sin(2.0 * PI * f * 1.5 * t) * 0.18 + (rng.nextDouble() * 2 - 1) * 0.08) * env
+                }
+                AudioCue.WIND_SPIRIT -> {
+                    // Swift bright gale rush with harmonic sweep
+                    val f = 420.0 + u * 520.0
+                    (sin(2.0 * PI * f * t) * 0.28 + (rng.nextDouble() * 2 - 1) * 0.24) * env
+                }
+                AudioCue.FOREST_BLESSING -> {
+                    // Warm emerald pentatonic chime
+                    val chord = if (u < 0.45) 523.25 else 659.25
+                    (sin(2.0 * PI * chord * t) * 0.34 + sin(2.0 * PI * chord * 1.25 * t) * 0.24 + sin(2.0 * PI * 987.77 * t) * 0.14) * env
+                }
+                AudioCue.THUNDER_WAVE -> {
+                    // Crisp lightning snap + low discharge roll
+                    val crack = (rng.nextDouble() * 2 - 1) * 0.38 * exp(-u * 6.0)
+                    val zap = sin(2.0 * PI * (680.0 - u * 480.0) * t) * 0.30 * env
+                    val low = sin(2.0 * PI * 85.0 * t) * 0.28 * env
+                    crack + zap + low
+                }
+                AudioCue.PHOENIX_REVIVE -> {
+                    // Rising fiery chord + warm ember flare
+                    val f = 392.0 + u * 490.0
+                    val flare = (rng.nextDouble() * 2 - 1) * 0.16 * env
+                    (sin(2.0 * PI * f * t) * 0.34 + sin(2.0 * PI * f * 1.5 * t) * 0.24 + flare) * env
+                }
+                AudioCue.WORLD_TRANSITION -> {
+                    // Gentle ethereal portal chime signaling seamless world shift
+                    val note = when {
+                        u < 0.33 -> 392.0
+                        u < 0.66 -> 523.25
+                        else -> 659.25
+                    }
+                    (sin(2.0 * PI * note * t) * 0.30 + sin(2.0 * PI * note * 2.0 * t) * 0.14) * sin(PI * u) * exp(-u * 1.6)
                 }
                 AudioCue.TRICK_COMPLETE -> {
                     val f = 440.0 + u * 420.0
@@ -157,6 +219,16 @@ class SoundEffectController(private val context: Context) {
                     val f = if (u < 0.40) 410.0 - u * 45.0 else 360.0 - (u - 0.45) * 40.0
                     sin(2.0 * PI * f * t) * 0.36 * pulse
                 }
+                AudioCue.FOX_CALL -> {
+                    // Light, short two-pulse distant fox yip
+                    val pulse = when {
+                        u < 0.34 -> sin(PI * (u / 0.34))
+                        u in 0.48..0.88 -> sin(PI * ((u - 0.48) / 0.40)) * 0.80
+                        else -> 0.0
+                    }
+                    val f = 760.0 + sin(PI * u * 2.0) * 180.0 - u * 90.0
+                    (sin(2.0 * PI * f * t) * 0.26 + sin(2.0 * PI * f * 2.0 * t) * 0.10) * pulse
+                }
                 AudioCue.BIRD_FLUTTER -> {
                     // Soft rapid wing flutter rustle
                     val mod = 0.5 + 0.5 * sin(2.0 * PI * 18.0 * t)
@@ -178,6 +250,24 @@ class SoundEffectController(private val context: Context) {
                     rumble * sin(PI * u.coerceIn(0.0, 1.0)) * exp(-u * 2.1)
                 }
                 AudioCue.EAGLE_CALL -> 0.0
+                AudioCue.ROCKET_WARNING -> {
+                    // Clear double bronze folklore alert chime before rocket launch
+                    val pulse = if (u < 0.42) sin(PI * (u / 0.42)) else if (u > 0.54) sin(PI * ((u - 0.54) / 0.46)) else 0.0
+                    val freq = if (u < 0.48) 740.0 else 987.77
+                    (sin(2.0 * PI * freq * t) * 0.34 + sin(2.0 * PI * freq * 1.5 * t) * 0.14) * pulse
+                }
+                AudioCue.ROCKET_LAUNCH -> {
+                    // Folklore firework whistle + crisp paper-tube ignition whoosh
+                    val whistle = sin(2.0 * PI * (560.0 + u * 640.0) * t) * 0.26
+                    val hiss = (rng.nextDouble() * 2 - 1) * 0.28
+                    (whistle + hiss) * env
+                }
+                AudioCue.ROCKET_EXPLODE -> {
+                    // Warm muffled firework pop + sparkling crackle decay
+                    val thump = sin(2.0 * PI * (125.0 - u * 75.0) * t) * 0.46 * exp(-u * 5.2)
+                    val crackle = (rng.nextDouble() * 2 - 1) * 0.30 * exp(-u * 3.8)
+                    thump + crackle
+                }
             }
             pcm[i] = (s.coerceIn(-0.95, 0.95) * Short.MAX_VALUE).toInt().toShort()
         }

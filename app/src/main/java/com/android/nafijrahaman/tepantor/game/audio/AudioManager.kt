@@ -76,22 +76,27 @@ class AudioManager(context: Context) {
             Thread(r, "TepantorAudioMixer").apply { isDaemon = true }
         }
         fadeExecutor = exec
-        exec.execute {
-            runCatching {
-                sfxController.initialize()
-                val bgAvailable = musicController.initialize()
-                val ambientStatus = ambientController.initialize()
-                val status = LinkedHashMap<String, Boolean>()
-                status[AudioAssetRegistry.BACKGROUND_MUSIC] = bgAvailable
-                status.putAll(ambientStatus)
-                assetAvailability = status
+        // Brief startup delay lets the initial Compose + GLSurfaceView SurfaceSyncGroup commit cleanly
+        exec.schedule(
+            {
+                runCatching {
+                    sfxController.initialize()
+                    val bgAvailable = musicController.initialize()
+                    val ambientStatus = ambientController.initialize()
+                    val status = LinkedHashMap<String, Boolean>()
+                    status[AudioAssetRegistry.BACKGROUND_MUSIC] = bgAvailable
+                    status.putAll(ambientStatus)
+                    assetAvailability = status
 
-                recomputeTargets()
-                if (isAppForeground) {
-                    requestFocus()
+                    recomputeTargets()
+                    if (isAppForeground) {
+                        requestFocus()
+                    }
                 }
-            }
-        }
+            },
+            250L,
+            TimeUnit.MILLISECONDS
+        )
         exec.scheduleAtFixedRate(
             {
                 runCatching {
@@ -100,7 +105,7 @@ class AudioManager(context: Context) {
                     ambientController.update(0.05f, active)
                 }
             },
-            60L,
+            320L,
             50L,
             TimeUnit.MILLISECONDS
         )
@@ -138,24 +143,55 @@ class AudioManager(context: Context) {
             ambientController.playEagleCallIfAvailable(audioSettings)
             return
         }
+        if (cue == AudioCue.FOX_CALL) {
+            if (!ambientController.playFoxCallIfAvailable(audioSettings)) {
+                sfxController.play(cue, audioSettings)
+            }
+            return
+        }
         sfxController.play(cue, audioSettings)
     }
 
     fun onPause() {
         isAppForeground = false
-        musicController.pause()
-        ambientController.pause()
-        sfxController.pause()
-        abandonFocus()
+        val exec = fadeExecutor
+        if (exec != null && !exec.isShutdown) {
+            exec.execute {
+                runCatching {
+                    musicController.pause()
+                    ambientController.pause()
+                    sfxController.pause()
+                    abandonFocus()
+                }
+            }
+        } else {
+            musicController.pause()
+            ambientController.pause()
+            sfxController.pause()
+            abandonFocus()
+        }
     }
 
     fun onResume() {
         isAppForeground = true
-        sfxController.resume()
-        musicController.resume()
-        ambientController.resume()
-        requestFocus()
-        recomputeTargets()
+        val exec = fadeExecutor
+        if (exec != null && !exec.isShutdown) {
+            exec.execute {
+                runCatching {
+                    sfxController.resume()
+                    musicController.resume()
+                    ambientController.resume()
+                    requestFocus()
+                    recomputeTargets()
+                }
+            }
+        } else {
+            sfxController.resume()
+            musicController.resume()
+            ambientController.resume()
+            requestFocus()
+            recomputeTargets()
+        }
     }
 
     fun release() {

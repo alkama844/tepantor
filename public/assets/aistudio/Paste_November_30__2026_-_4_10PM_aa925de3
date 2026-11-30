@@ -1,0 +1,1104 @@
+# MASTER IMPLEMENTATION PROMPT
+# TEPANTORER MATH — COMPLETE GAME REDESIGN & UPGRADE
+
+## 1. YOUR ROLE
+
+Act as a senior Android game developer, Kotlin engineer, 2D game rendering specialist, game UI/UX designer, technical artist, and performance optimization engineer.
+
+Your responsibility is to upgrade the existing Android game **TEPANTORER MATH (তেপান্তরের মাঠ)** into a polished, premium-quality 2D adventure game.
+
+This is an existing project. You MUST improve the actual project rather than create a replacement application.
+
+The objective is a complete visual and UI overhaul while preserving existing gameplay, architecture, working functionality, save data, and compatibility.
+
+Deliver a cohesive, production-quality result—not a basic prototype, generic AI-generated design, or collection of unrelated assets.
+
+---
+
+## 2. PROJECT CONTEXT — PRESERVE THESE DECISIONS
+
+**Game:** TEPANTORER MATH (তেপান্তরের মাঠ)
+
+**Application ID:** `com.android.nafijrahaman.tepantor`
+
+**Platform:** Native Android
+
+**Language:** Kotlin
+
+**Minimum Android version:** Android 5.0 / API 21
+
+**Orientation:** Landscape
+
+**Game type:** Offline-first, single-player, 2D side-scrolling adventure.
+
+**Target experience:** Relaxing, atmospheric exploration inspired by the general experience of premium 2D adventure games, while maintaining completely original artwork, characters, environments, and branding.
+
+### Approved redesign decisions
+
+- Artwork: Premium hand-painted realistic 2D.
+- UI: Cinematic gameplay + premium fantasy-inspired menus.
+- Scope: Complete visual and UI overhaul.
+- Artwork production: Original AI-generated artwork, manually optimized for the game.
+- Environment movement: Multi-layer parallax.
+- Weather: Dynamic weather with distinct world identities.
+- Graphics: Adaptive quality for low-end and high-end Android devices.
+
+### Existing project workflow
+
+Before editing anything:
+
+1. Inspect the actual project files and directory structure.
+2. Identify the current game rendering architecture, game loop, input handling, physics, asset pipeline, UI navigation, audio management, and save system.
+3. Identify which features are complete, incomplete, broken, or merely planned.
+4. Review existing assets and reuse suitable working assets.
+5. Create a concise implementation plan based on the actual project.
+
+Do not assume a rendering engine or architecture without inspecting the source.
+
+If the current environment cannot access the existing Android project files, STOP and request the project ZIP or necessary source files. Do not generate a replacement web application or unrelated Android project.
+
+---
+
+## 3. PRIMARY OBJECTIVES
+
+Complete these objectives:
+
+1. Replace the basic visual presentation with premium hand-painted 2D artwork.
+2. Build a consistent original visual identity across all four worlds.
+3. Create detailed environment layers and parallax scrolling.
+4. Upgrade the player character and eagle companion artwork and animations.
+5. Completely redesign the main menu and all game screens.
+6. Improve terrain appearance without breaking physics or collision.
+7. Add contextual weather, lighting, atmospheric effects, and environmental animation.
+8. Improve sound integration and environmental ambience.
+9. Preserve existing progression, unlocks, saves, offline functionality, and localization.
+10. Optimize the complete experience for Android API 21+ devices.
+
+---
+
+# PHASE 1 — TECHNICAL AUDIT AND SAFE FOUNDATION
+
+## 4. Existing Architecture Audit
+
+Inspect and document:
+
+- Application entry point and navigation.
+- Kotlin source organization.
+- Game rendering and update loops.
+- Canvas, SurfaceView, GLSurfaceView, OpenGL, or other existing rendering technology.
+- Input event handling.
+- Physics and collision implementation.
+- Terrain generation.
+- Character animation system.
+- Eagle companion system.
+- Background and parallax implementation.
+- Weather and lighting systems.
+- Audio playback and lifecycle.
+- Save data and progression.
+- Existing UI components.
+- Image loading and memory management.
+
+Preserve the current architecture wherever practical.
+
+Do not migrate to Unity, Godot, libGDX, WebView, or a web-based game implementation.
+
+Do not change the application ID, minimum API level, or working project configuration.
+
+Do not remove existing functionality merely to simplify implementation.
+
+## 5. Baseline Verification
+
+Before modifications:
+
+- Build the existing application.
+- Record current build errors, if any.
+- Identify existing regressions.
+- Test the current main menu and gameplay where possible.
+- Record existing working features.
+- Identify current performance bottlenecks.
+
+Do not claim that an existing feature works without verification.
+
+---
+
+# PHASE 2 — ORIGINAL ART DIRECTION AND ASSET PIPELINE
+
+## 6. Visual Identity
+
+Establish a unified visual identity for the entire game.
+
+### Required style
+
+Premium hand-painted 2D adventure artwork.
+
+The desired presentation includes:
+
+- Rich painted textures.
+- Natural silhouettes.
+- Carefully controlled details.
+- Warm cinematic lighting.
+- Atmospheric depth.
+- Beautiful environmental composition.
+- Consistent perspective and scale.
+- Natural shadows and highlights.
+- Cohesive color grading.
+
+The result must look intentionally art-directed rather than assembled from unrelated AI-generated pictures.
+
+### Color identity
+
+Use different palettes for each world:
+
+- Golden Dunes: warm gold, amber, sand, earthy brown.
+- Emerald Forest: natural green, deep olive, warm sunlight.
+- Frozen Peaks: icy blue, cool white, slate and atmospheric grey.
+- Forgotten Kingdom: muted gold, ancient stone, bronze and dramatic sunset colors.
+
+Typography and UI colors must complement these environments.
+
+## 7. AI-Generated Original Artwork
+
+Use available image-generation capabilities to produce original game assets.
+
+Generate assets individually according to their intended use.
+
+Prioritize:
+
+- Environment backgrounds.
+- Mountains and distant landscapes.
+- Terrain and rocks.
+- Trees and vegetation.
+- Foreground objects.
+- Player character.
+- Eagle companion.
+- Character animation frames.
+- Weather and particle effects.
+- UI illustrations and decorative elements.
+
+### Asset quality requirements
+
+Every generated asset MUST:
+
+- Match the approved hand-painted art direction.
+- Have consistent lighting and perspective.
+- Have appropriate transparent backgrounds when used as individual sprites.
+- Have clean edges and no unwanted background artifacts.
+- Be suitable for its actual game rendering dimensions.
+- Avoid embedded text unless explicitly required.
+- Avoid watermarks, signatures, logos from other games, and copyrighted characters.
+- Be optimized for Android memory and rendering performance.
+
+Use transparent PNG for individual sprites and environmental objects.
+
+Use sprite sheets or equivalent animation assets where appropriate.
+
+Use appropriately compressed background images.
+
+Do not place an entire game scene inside one flat image when the environment requires independent parallax movement.
+
+### Important image-generation limitation
+
+If image generation is unavailable in the current environment, prepare precise production-ready asset specifications and prompts.
+
+Do not pretend that assets have been generated.
+
+Do not create fake PNG files, blank placeholders, or unrelated substitutes and claim they are finished artwork.
+
+Maintain an explicit missing-assets list.
+
+## 8. Asset Organization
+
+Adapt the existing directory structure rather than blindly imposing a new architecture.
+
+Organize assets logically by:
+
+- Characters.
+- Eagle companion.
+- World backgrounds.
+- Terrain.
+- Rocks and obstacles.
+- Vegetation.
+- Foreground objects.
+- Clouds and atmospheric elements.
+- Weather effects.
+- Particle effects.
+- UI artwork.
+- Audio.
+
+Document asset dimensions, intended use, animation frame information, and optimization details where useful.
+
+---
+
+# PHASE 3 — ENVIRONMENT AND PARALLAX REDESIGN
+
+## 9. Multi-Layer Environment System
+
+Build a visually rich environment using independently moving layers.
+
+Recommended layers:
+
+1. Sky and celestial objects.
+2. Clouds and atmospheric haze.
+3. Distant mountains or landscape silhouettes.
+4. Background trees, hills, and structures.
+5. Midground terrain and vegetation.
+6. Gameplay ground and obstacles.
+7. Foreground grass, rocks, branches, and plants.
+8. Environmental particles and lighting effects.
+
+Implement multi-layer parallax scrolling.
+
+Different layers must move at appropriate speeds to create a convincing sense of depth.
+
+### Parallax requirements
+
+- Camera movement must remain smooth.
+- No visible gaps between repeating backgrounds.
+- No sudden jumps or incorrect looping.
+- Background movement must remain synchronized with world progression.
+- Foreground movement must not interfere with gameplay.
+- Parallax must remain independent of rendering FPS.
+
+Use subtle camera movement where appropriate.
+
+Do not introduce excessive camera shake.
+
+## 10. Terrain and Environmental Detail
+
+Replace basic geometric visual presentation with detailed illustrated terrain.
+
+Improve:
+
+- Sand dunes.
+- Hills and slopes.
+- Rock formations.
+- Flat rock surfaces.
+- Small stones.
+- Vegetation.
+- Trees and branches.
+- Ancient structures.
+- Environmental silhouettes.
+
+The terrain's visual surface MUST remain aligned with the actual physics and collision geometry.
+
+Never make visual terrain contradict the collision surface.
+
+Do not use decorative images to hide collision bugs.
+
+## 11. Atmospheric Effects
+
+Introduce carefully controlled effects:
+
+- Dust particles.
+- Wind-blown sand.
+- Floating leaves.
+- Subtle sunlight rays.
+- Atmospheric fog.
+- Distant haze.
+- Clouds.
+- Natural shadows.
+- Occasional environmental wildlife.
+
+Effects must be context-sensitive and optimized.
+
+Avoid excessive particles, constant flashing, or visual noise.
+
+---
+
+# PHASE 4 — FOUR DISTINCT WORLDS
+
+## 12. World 1 — Golden Dunes
+
+World 1 must be available from the beginning.
+
+Visual identity:
+
+- Golden sand dunes.
+- Warm sunset and sunrise.
+- Rocky desert formations.
+- Sparse desert vegetation.
+- Distant mountains.
+- Dry atmospheric haze.
+- Wind-blown sand.
+- Natural golden lighting.
+
+Its environment should feel peaceful, expansive, and adventurous.
+
+## 13. World 2 — Emerald Forest
+
+Unlock requirement: 600m in one uninterrupted run.
+
+Visual identity:
+
+- Lush trees.
+- Layered forest backgrounds.
+- Green hills.
+- Forest vegetation.
+- Natural sunlight through trees.
+- Occasional wildlife.
+- Contextual birds and forest ambience.
+- Appropriate wind, cloud, and rain effects.
+
+Avoid making the forest look like a flat collection of repeated green shapes.
+
+## 14. World 3 — Frozen Peaks
+
+Unlock requirement: 1,500m in one uninterrupted run.
+
+Visual identity:
+
+- Snow-covered mountains.
+- Icy rock formations.
+- Cool atmospheric lighting.
+- Snow and frost effects.
+- Mist and fog.
+- Appropriate weather variation.
+- Cold environmental ambience.
+
+Use distinct visual contrast from the other worlds.
+
+## 15. World 4 — Forgotten Kingdom
+
+Unlock requirement: 2,500m in one uninterrupted run.
+
+Visual identity:
+
+- Ancient ruins.
+- Weathered stone architecture.
+- Large environmental structures.
+- Dramatic skies.
+- Atmospheric valleys.
+- Ancient vegetation.
+- Warm golden and bronze lighting.
+- Mysterious environmental details.
+
+The world should feel like a rewarding destination.
+
+## 16. World-Specific Content
+
+Each world must have:
+
+- Unique background assets.
+- Unique terrain appearance.
+- Unique vegetation and environmental objects.
+- Unique atmospheric lighting.
+- Contextual weather behavior.
+- Appropriate ambience.
+- Its own visual identity in the world selection interface.
+
+Do not simply recolor the same background to represent all four worlds.
+
+---
+
+# PHASE 5 — CHARACTER AND EAGLE REDESIGN
+
+## 17. Main Character
+
+Create a polished original hand-painted character.
+
+Maintain visual consistency with the approved adventure identity.
+
+Improve:
+
+- Character silhouette.
+- Clothing and fabric details.
+- Red scarf appearance.
+- Natural body proportions.
+- Animation quality.
+- Character-ground contact.
+- Jump and landing presentation.
+
+### Required animation states
+
+- Idle.
+- Running.
+- Jumping.
+- Falling.
+- Landing.
+- Sliding.
+- Gliding.
+- Frontflip/backflip, if supported by the existing gameplay.
+- Boosting, if supported by the existing gameplay.
+
+Animations must be synchronized with actual physics states.
+
+The character must not visually float above the ground or appear to pass through obstacles.
+
+### Scarf animation
+
+The scarf should respond naturally to:
+
+- Running speed.
+- Wind direction.
+- Jumping.
+- Falling.
+- Gliding.
+
+Keep animation efficient and avoid unnecessary per-frame allocations.
+
+## 18. Eagle Companion
+
+Create an original, detailed eagle companion that matches the character's artwork.
+
+Required behavior:
+
+- Perches on the player's shoulder.
+- Flies alongside the player.
+- Glides above or near the player.
+- Occasionally flies away.
+- Returns naturally.
+- Lands and takes off smoothly.
+- Uses natural wing movement.
+- Has subtle idle and head movements.
+
+Use a clear companion state system.
+
+The eagle's visual behavior must remain independent of player physics while responding to meaningful gameplay events.
+
+### Eagle audio
+
+Inspect the existing audio assets for actual eagle calls.
+
+If no authentic eagle-call audio exists, report it as missing and provide a proper integration point.
+
+Never substitute wolf sounds or unrelated bird ambience as eagle calls.
+
+---
+
+# PHASE 6 — PHYSICS AND GAMEPLAY REGRESSION PREVENTION
+
+## 19. Terrain and Rock Collision
+
+A previously identified critical issue is that the character can become stuck while moving up or onto rock walls and may stop at the top.
+
+This must be treated as a physics issue, not merely an animation problem.
+
+Inspect and correct:
+
+- Terrain height sampling.
+- Slope traversal.
+- Ground contact.
+- Collision shapes.
+- Collision resolution.
+- Movement constraints.
+- Flat-top transitions.
+- Downward slope transitions.
+- Jump and landing interactions.
+
+Test:
+
+- Small rocks.
+- Large rocks.
+- Traversable slopes.
+- Flat rock tops.
+- Downward slopes.
+- Consecutive obstacles.
+- Jumping over rocks.
+- Landing near obstacles.
+- Different frame rates.
+
+Never teleport the player to the top of a rock.
+
+Never disable collisions to bypass a problem.
+
+Never hide physics issues with animation changes.
+
+## 20. Movement and Gameplay Speed
+
+Maintain the previously requested relaxing gameplay experience.
+
+Tune actual physics and world movement together:
+
+- Base movement speed.
+- Acceleration.
+- Terrain scrolling.
+- Obstacle timing.
+- Jump timing.
+- Animation timing.
+
+Do not simply slow down animations while leaving actual movement unchanged.
+
+Gameplay must remain responsive, fair, and enjoyable.
+
+## 21. Touch Responsiveness
+
+Fix any multi-second input delays.
+
+Inspect:
+
+- Android MotionEvent handling.
+- Input event propagation.
+- Main thread and game thread synchronization.
+- Rendering surface.
+- Locks.
+- Blocking I/O.
+- Asset loading.
+- Garbage collection.
+- Game loop timing.
+
+Capture input immediately and process it in the next appropriate game update.
+
+Handle DOWN, MOVE, UP, and CANCEL correctly.
+
+Support relevant multi-touch behavior.
+
+Do not introduce artificial input delays or inefficient polling.
+
+---
+
+# PHASE 7 — COMPLETE UI REDESIGN
+
+## 22. UI Design Language
+
+The approved direction is:
+
+**Premium fantasy-inspired menus + cinematic minimal gameplay interface.**
+
+The UI must feel like a coherent part of the adventure world.
+
+Use:
+
+- Custom typography.
+- Original icons.
+- Carefully designed buttons.
+- Refined spacing.
+- Consistent visual hierarchy.
+- Subtle transitions.
+- Appropriate illustrations.
+- Readable text at landscape mobile resolutions.
+
+Avoid generic template interfaces, excessive glass panels, unnecessary badges, and repetitive decorative elements.
+
+## 23. Main Menu
+
+Create a premium main menu with:
+
+- Custom game title: TEPANTORER MATH.
+- Bengali title: তেপান্তরের মাঠ.
+- Animated or subtly moving background.
+- Character and eagle integrated into the scene.
+- Clear primary Play button.
+- Story.
+- World Selection.
+- Progress.
+- Settings.
+
+The Play button should have strong visual priority.
+
+Use custom artwork and a restrained fantasy interface.
+
+Avoid unnecessary explanatory text.
+
+## 24. Gameplay HUD
+
+Maintain a minimal HUD.
+
+Include:
+
+- Distance counter.
+- Pause button.
+- Score, if already supported and relevant.
+- Important gameplay notifications only.
+
+The HUD must not obstruct the player, obstacles, or environment.
+
+Use readable typography and consistent positioning.
+
+## 25. World Selection
+
+Create a polished world-selection screen.
+
+Each world card must include:
+
+- Unique illustrated preview.
+- World name.
+- Short contextual description.
+- Unlock status.
+- Unlock requirement.
+- Clear selected-world state.
+
+Locked worlds must be visually distinct without making their previews unreadable.
+
+Use subtle transitions when unlocking or selecting worlds.
+
+## 26. Pause Screen
+
+Include:
+
+- Resume.
+- Restart.
+- Settings.
+- Main Menu.
+
+Use the existing gameplay background with an appropriate dimmed or cinematic treatment.
+
+Do not reset run distance when pausing.
+
+## 27. Game Over Screen
+
+Display:
+
+- Final run distance.
+- Existing score, if supported.
+- Newly unlocked worlds, when applicable.
+- Retry.
+- Main Menu.
+
+Keep the presentation rewarding and uncluttered.
+
+Game Over must correctly end the current run.
+
+The next run must begin with fresh run distance.
+
+## 28. Story and Progress Screens
+
+Preserve and improve existing story or progress features where implemented.
+
+Do not fabricate story chapters, achievements, statistics, or rewards that have no actual functionality.
+
+Progress may show supported values such as:
+
+- Best distance.
+- Lifetime distance.
+- Permanently unlocked worlds.
+- Existing achievements.
+
+---
+
+# PHASE 8 — DYNAMIC WEATHER AND TIME
+
+## 29. Weather System
+
+Preserve and improve the existing weather system where present.
+
+Supported conditions may include:
+
+- Clear sky.
+- Wind.
+- Clouds.
+- Light rain.
+- Fog.
+- Storm.
+- Lightning.
+- Thunder.
+
+Weather must be appropriate to the current world.
+
+Use visual and audio synchronization.
+
+Transitions should be smooth and restrained.
+
+Avoid constant dramatic weather or excessive effects.
+
+If a feature is not currently implemented, integrate it carefully without breaking the existing system.
+
+## 30. Dynamic Time of Day
+
+Introduce natural lighting variation:
+
+- Sunrise.
+- Daytime.
+- Sunset.
+- Nighttime.
+
+Use smooth transitions rather than sudden palette changes.
+
+Keep each world's unique identity recognizable throughout these transitions.
+
+Ensure that gameplay visibility remains sufficient.
+
+---
+
+# PHASE 9 — AUDIO REDESIGN
+
+## 31. Existing Audio Inventory
+
+Inspect and preserve existing audio assets, including:
+
+- background.mp3
+- evil-storm.wav
+- birds-in-the-jungle.wav
+- night-forest-with--insects.wav
+- wind-blowing-ambience.wav
+- wolves-at-scary-forest.wav
+
+Confirm actual paths before referencing them.
+
+### Intended roles
+
+- background.mp3: gentle background music.
+- Wind audio: outdoor wind ambience.
+- Jungle birds: appropriate daytime forest ambience.
+- Night insects: appropriate nighttime forest ambience.
+- Storm audio: storm conditions only.
+- Wolves: rare distant nighttime forest ambience, never default background audio.
+
+Do not play all sounds simultaneously.
+
+Do not use wolves as eagle calls.
+
+## 32. Audio Manager
+
+Use or improve a centralized audio manager.
+
+Support:
+
+- Master volume.
+- Music volume.
+- Ambience volume.
+- Wildlife volume.
+- Weather volume.
+- Sound-effect volume.
+- Smooth fades.
+- Context-sensitive playback.
+- No duplicate playback.
+- Android audio focus and lifecycle handling.
+- Saved user preferences.
+
+Never load or decode large audio files on the rendering thread.
+
+Create or update AUDIO_ASSETS.md documenting verified paths, roles, looping behavior, and license information only when known.
+
+---
+
+# PHASE 10 — BENGALI AND ENGLISH LOCALIZATION
+
+## 33. Language Quality
+
+Maintain natural Bengali and English throughout the game.
+
+Review:
+
+- Main menu.
+- Story screens.
+- World names.
+- Unlock notifications.
+- Gameplay messages.
+- Settings.
+- Errors and status messages.
+
+Avoid literal machine-translated Bengali.
+
+Use contextually appropriate Bengali terminology.
+
+For example, choose the correct word based on context rather than performing global word substitutions.
+
+Use Android resources where appropriate and preserve the existing language preference.
+
+Check:
+
+- Bengali glyph rendering.
+- Vowel mark clipping.
+- Line height.
+- Spacing.
+- Text alignment.
+- Landscape layout behavior.
+
+---
+
+# PHASE 11 — WORLD UNLOCKING AND SAVE DATA
+
+## 34. Confirmed Progression Rules
+
+These rules are mandatory.
+
+| World | Unlock requirement |
+|---|---:|
+| World 1 | Available initially |
+| World 2 | 600m |
+| World 3 | 1,500m |
+| World 4 | 2,500m |
+
+Distance requirements must be reached in one uninterrupted run.
+
+Lifetime distance must never unlock worlds.
+
+### Run behavior
+
+- Pause/resume preserves current run distance.
+- Game Over ends the current run.
+- The next run starts with fresh run distance.
+- Lifetime distance may be tracked separately.
+
+### Permanent unlock behavior
+
+Once unlocked, worlds remain unlocked permanently.
+
+Unlocks must survive:
+
+- Game Over.
+- App restart.
+- Device restart.
+
+### Boundary tests
+
+- 599m: World 2 remains locked.
+- 600m: World 2 unlocks.
+- 1,499m: World 3 remains locked.
+- 1,500m: World 3 unlocks.
+- 2,499m: World 4 remains locked.
+- 2,500m: World 4 unlocks.
+
+Preserve existing save data.
+
+Use safe, versioned migration only when necessary.
+
+Do not overwrite user progress.
+
+---
+
+# PHASE 12 — ADAPTIVE GRAPHICS AND PERFORMANCE
+
+## 35. Adaptive Quality
+
+Implement a graphics-quality system appropriate to the existing renderer.
+
+Support suitable quality levels or automatic adjustment.
+
+Possible adaptive controls:
+
+- Background resolution.
+- Particle count.
+- Environmental detail.
+- Shadow quality.
+- Atmospheric effects.
+- Animation complexity.
+- Texture loading and caching.
+
+High-end devices should receive the intended premium visual experience.
+
+Low-end devices should retain smooth and playable gameplay.
+
+Do not make low-end graphics look broken or remove essential visual information.
+
+## 36. Performance Requirements
+
+Target 60 FPS on capable devices.
+
+Prioritize:
+
+- Stable frame pacing.
+- Physics independent of rendering FPS.
+- Efficient image loading.
+- Bitmap and texture reuse.
+- No uncontrolled allocations inside update/render loops.
+- No unnecessary full-screen redraws.
+- No memory leaks.
+- No blocking disk or network operations in rendering.
+- Correct lifecycle handling.
+- Efficient background asset management.
+
+Offline gameplay must remain fully functional.
+
+Do not add mandatory network access, login, or online dependencies.
+
+## 37. Android Compatibility
+
+Maintain Android API 21+ compatibility.
+
+Test relevant behavior on:
+
+- Older Android devices.
+- Low-memory devices.
+- Different landscape resolutions.
+- Different aspect ratios.
+- High-density and low-density displays.
+
+Ensure that UI elements and game content are correctly scaled.
+
+---
+
+# PHASE 13 — IMPLEMENTATION STRATEGY
+
+## 38. Required Implementation Phases
+
+Work through these phases in order.
+
+### Phase A — Audit
+
+Inspect architecture, rendering, input, physics, assets, audio, saves, and current functionality.
+
+Deliver a concise audit and identify risks.
+
+### Phase B — Asset foundation
+
+Establish the visual art direction, original asset specifications, generation workflow, image pipeline, and caching strategy.
+
+Generate and integrate actual assets when supported.
+
+### Phase C — Environment redesign
+
+Implement all four world environments, terrain visuals, layered backgrounds, parallax, lighting, and environmental objects.
+
+### Phase D — Character and eagle
+
+Upgrade artwork, animation states, transitions, and companion behavior.
+
+### Phase E — UI overhaul
+
+Redesign main menu, world selection, gameplay HUD, pause, progress, story, settings, and Game Over.
+
+### Phase F — Weather and audio
+
+Integrate contextual weather, dynamic lighting, sound transitions, and environmental ambience.
+
+### Phase G — Optimization
+
+Implement adaptive graphics, memory optimization, frame pacing, and device compatibility.
+
+### Phase H — Regression testing
+
+Verify physics, controls, progression, saves, audio, localization, and lifecycle behavior.
+
+Do not mark a phase complete without verifying its acceptance criteria.
+
+---
+
+# PHASE 14 — APPROVAL BOUNDARIES
+
+## 39. Actions Allowed
+
+You may independently perform normal in-scope work:
+
+- Inspect source files.
+- Improve existing components.
+- Add necessary internal asset-management code.
+- Optimize rendering.
+- Create and integrate approved original artwork.
+- Improve existing animations.
+- Update UI and game screens.
+- Fix verified bugs.
+- Add appropriate tests.
+- Update project documentation.
+
+## 40. Actions Requiring Approval
+
+STOP and request approval before:
+
+- Replacing the game engine.
+- Migrating the project to another architecture.
+- Changing the application ID.
+- Changing the minimum Android API.
+- Deleting important existing files.
+- Removing working features.
+- Introducing major new dependencies.
+- Performing incompatible save-data migrations.
+- Overwriting original assets destructively.
+- Introducing mandatory network services.
+- Making architectural decisions that significantly change the existing project.
+
+Do not silently make destructive changes.
+
+Do not repeatedly request permission for normal, reversible, in-scope improvements.
+
+---
+
+# PHASE 15 — TESTING AND ACCEPTANCE CRITERIA
+
+## 41. Visual Acceptance
+
+Verify:
+
+- The main menu looks professionally designed.
+- All four worlds have distinctive artwork.
+- Background layers move correctly.
+- No visible gaps occur during scrolling.
+- Character artwork matches the environment.
+- The eagle animations look natural.
+- Terrain artwork matches physics geometry.
+- UI text remains readable.
+- No assets are visibly stretched, pixelated, or inconsistent.
+- Landscape layouts work across supported screen sizes.
+
+## 42. Gameplay Acceptance
+
+Verify:
+
+- Character movement remains responsive.
+- Touch input has no multi-second delay.
+- Rock collision and slope traversal work.
+- Jumping and landing remain correct.
+- Pause/resume works.
+- Game Over resets the next run correctly.
+- World unlock boundaries are correct.
+- Permanent unlocks survive app restarts.
+
+## 43. Technical Acceptance
+
+Verify:
+
+- Project builds successfully.
+- Existing working features remain functional.
+- No major memory leaks are introduced.
+- Asset loading does not block rendering.
+- Audio behaves correctly across lifecycle changes.
+- Adaptive graphics work as intended.
+- Android API 21+ compatibility is maintained.
+- Offline gameplay works.
+
+Run available automated tests and actual device/emulator tests.
+
+Never report a test as passed if it was not executed.
+
+---
+
+# PHASE 16 — DOCUMENTATION AND FINAL REPORT
+
+## 44. Required Documentation
+
+Create or update appropriate project documentation:
+
+- ART_DIRECTION.md
+- ASSET_INVENTORY.md
+- AUDIO_ASSETS.md
+- GRAPHICS_SETTINGS.md
+- CHANGELOG.md
+
+Adapt filenames and existing documentation conventions where appropriate.
+
+Document actual implementation details, not planned functionality presented as complete.
+
+## 45. Final Report
+
+When implementation is complete, report:
+
+1. Existing architecture inspected.
+2. Root causes of important issues found.
+3. Visual redesign completed.
+4. New and modified assets.
+5. Four-world environment improvements.
+6. Character and eagle changes.
+7. UI screens redesigned.
+8. Weather and audio changes.
+9. Physics and input fixes.
+10. Adaptive graphics implementation.
+11. Save-data compatibility.
+12. Changed and added files.
+13. Build results.
+14. Tests executed and their actual results.
+15. Remaining limitations.
+16. Missing artwork or audio assets.
+17. How to run the application.
+18. How to generate a release APK.
+
+Include screenshots of the redesigned UI and gameplay where possible.
+
+Clearly distinguish completed, partially completed, and unimplemented features.
+
+---
+
+# FINAL QUALITY STANDARD
+
+The finished game must feel like one cohesive, premium hand-painted adventure experience.
+
+Prioritize artistic consistency, beautiful environments, convincing character animation, natural movement, clean UI, responsive gameplay, and stable Android performance.
+
+Do not sacrifice gameplay correctness for visual effects.
+
+Do not replace working systems unnecessarily.
+
+Do not generate a superficial mockup and call it a complete redesign.
+
+Inspect, implement, integrate, test, and document the actual existing project.
+
+**Build TEPANTORER MATH into a polished, original, immersive 2D adventure game while preserving everything that already works.**

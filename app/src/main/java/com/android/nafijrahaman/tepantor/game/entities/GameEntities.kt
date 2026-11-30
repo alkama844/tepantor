@@ -2,23 +2,67 @@ package com.android.nafijrahaman.tepantor.game.entities
 
 import com.android.nafijrahaman.tepantor.game.GameConfig
 import com.android.nafijrahaman.tepantor.game.PlayerAnimState
+import com.android.nafijrahaman.tepantor.game.powers.MagicalPowerType
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-enum class ObstacleKind {
-    DESERT_ROCK,
-    RUIN_PILLAR,
-    CRYSTAL_SPIKE,
-    HOVER_DRONE,
-    ENERGY_BARRIER
+enum class ObstacleCategory {
+    JUMPABLE,
+    SLIDE_UNDER,
+    AVOID,
+    DYNAMIC,
+    TERRAIN_HAZARD
+}
+
+enum class ObstacleKind(val category: ObstacleCategory) {
+    // Original core kinds preserved for full compatibility
+    DESERT_ROCK(ObstacleCategory.JUMPABLE),
+    RUIN_PILLAR(ObstacleCategory.JUMPABLE),
+    CRYSTAL_SPIKE(ObstacleCategory.AVOID),
+    HOVER_DRONE(ObstacleCategory.AVOID),
+    ENERGY_BARRIER(ObstacleCategory.AVOID),
+
+    // Golden Dunes expanded biome obstacles
+    LARGE_BOULDER(ObstacleCategory.JUMPABLE),
+    FALLEN_BRANCH(ObstacleCategory.JUMPABLE),
+    THORN_BUSH(ObstacleCategory.AVOID),
+    SAND_PIT(ObstacleCategory.TERRAIN_HAZARD),
+    SANDSTONE_STRUCTURE(ObstacleCategory.JUMPABLE),
+
+    // Emerald Forest expanded biome obstacles
+    TREE_TRUNK(ObstacleCategory.JUMPABLE),
+    FALLEN_TREE(ObstacleCategory.JUMPABLE),
+    EXPOSED_ROOTS(ObstacleCategory.JUMPABLE),
+    HANGING_VINE(ObstacleCategory.SLIDE_UNDER),
+    THORNY_PLANT(ObstacleCategory.AVOID),
+    GIANT_MUSHROOM(ObstacleCategory.JUMPABLE),
+    LOW_BRANCH(ObstacleCategory.SLIDE_UNDER),
+
+    // Frozen Peaks expanded biome obstacles
+    ICE_FORMATION(ObstacleCategory.AVOID),
+    SNOW_BOULDER(ObstacleCategory.JUMPABLE),
+    FROZEN_BRANCH(ObstacleCategory.SLIDE_UNDER),
+    FALLING_ICICLE(ObstacleCategory.DYNAMIC),
+    SLIPPERY_ICE_PATCH(ObstacleCategory.TERRAIN_HAZARD),
+
+    // Forgotten Kingdom expanded biome obstacles
+    COLLAPSED_WALL(ObstacleCategory.JUMPABLE),
+    LOW_STONE_ARCH(ObstacleCategory.SLIDE_UNDER),
+    MAGICAL_HAZARD(ObstacleCategory.AVOID),
+    FALLING_STONE(ObstacleCategory.DYNAMIC),
+    ROLLING_STONE(ObstacleCategory.DYNAMIC),
+
+    // Rare clearly telegraphed coiled hazard snake (Golden Dunes & Emerald Forest)
+    HAZARD_SNAKE(ObstacleCategory.AVOID)
 }
 
 enum class CollectibleKind {
     ENERGY_FRAGMENT,
     MAGICAL_CRYSTAL,
     ANCIENT_ARTIFACT,
-    ENERGY_CELL
+    ENERGY_CELL,
+    MAGICAL_POWER
 }
 
 enum class LandmarkKind {
@@ -49,7 +93,11 @@ class PlayerEntity {
     var jumpBufferTimer: Float = 0f
     var landingSquashTimer: Float = 0f
     var recoveryTimer: Float = 0f
+    var slideTimer: Float = 0f
     var standingOnElevatedSurface: Boolean = false
+    var fallingInChasm: Boolean = false
+    var terrainSpeedMultiplier: Float = 1f
+    var onSlipperyIce: Boolean = false
 
     var energy: Float = 35f
     var boostTimer: Float = 0f
@@ -62,9 +110,6 @@ class PlayerEntity {
     var strideDistance: Float = 0f
 
     // Pre-allocated smooth-blended skeleton pose array (26 floats = 13 2D joints, zero allocation)
-    // Order: hip(0,1), shoulder(2,3), head(4,5), bKnee(6,7), bFoot(8,9),
-    // fKnee(10,11), fFoot(12,13), bElbow(14,15), bHand(16,17), fElbow(18,19), fHand(20,21),
-    // cloakTip(22,23), boardAlpha(24), poseInitialized(25)
     val blendedPose = FloatArray(26)
 
     // Pre-allocated scarf trail physics nodes (zero per-frame allocations)
@@ -74,6 +119,9 @@ class PlayerEntity {
     // Cached world-space shoulder perch anchor updated every physics step for the Eagle Companion
     var shoulderWorldX: Float = 0f
     var shoulderWorldY: Float = 1.0f
+
+    fun isCrouchingOrSliding(): Boolean =
+        slideTimer > 0f || animState == PlayerAnimState.SLIDING
 
     fun reset(startX: Float, groundY: Float, startSpeed: Float) {
         x = startX
@@ -92,7 +140,11 @@ class PlayerEntity {
         jumpBufferTimer = 0f
         landingSquashTimer = 0f
         recoveryTimer = 0f
+        slideTimer = 0f
         standingOnElevatedSurface = false
+        fallingInChasm = false
+        terrainSpeedMultiplier = 1f
+        onSlipperyIce = false
         energy = 35f
         boostTimer = 0f
         isGliding = false
@@ -100,7 +152,7 @@ class PlayerEntity {
         animState = PlayerAnimState.RUNNING
         animClock = 0f
         strideDistance = 0f
-        blendedPose[25] = 0f // mark pose uninitialized for immediate snap on first frame
+        blendedPose[25] = 0f
         updateShoulderAnchor()
         for (i in 0 until GameConfig.SCARF_NODE_COUNT) {
             scarfX[i] = startX - i * 0.14f
@@ -112,7 +164,6 @@ class PlayerEntity {
         val rad = Math.toRadians(rotationDeg.toDouble()).toFloat()
         val cosA = cos(rad)
         val sinA = sin(rad)
-        // Rear shoulder perch offset so the eagle sits naturally without blocking head silhouette
         val lx = if (blendedPose[25] > 0.5f) blendedPose[2] - 0.12f else -0.04f
         val ly = if (blendedPose[25] > 0.5f) blendedPose[3] + 0.08f else 0.98f
         shoulderWorldX = x + lx * cosA - ly * sinA
@@ -144,8 +195,6 @@ class PlayerEntity {
 
 /**
  * Traversable natural rock formation (smooth approach slope -> flat or gently crowned top -> smooth descent slope).
- * Integrated directly into TerrainSystem's continuous surface heightfield so the character climbs,
- * runs across the top, and descends naturally without ever getting stuck.
  */
 class RockFormation {
     var active: Boolean = false
@@ -170,11 +219,6 @@ class RockFormation {
         this.height = height.coerceAtLeast(0.25f)
     }
 
-    /**
-     * Smooth C1-continuous elevation offset added on top of base terrain at world x.
-     * Zero at startX and endX, full height across [plateauStartX, plateauEndX],
-     * with raised-cosine smoothstep transitions so slopes never snag or stall horizontal motion.
-     */
     fun elevationAt(x: Float): Float {
         if (!active || x <= startX || x >= endX) return 0f
         return when {
@@ -206,6 +250,13 @@ class ObstacleEntity {
     var traversableTop: Boolean = true
     var smashed: Boolean = false
 
+    // Dynamic obstacle motion state (falling icicles, falling stones, rolling boulders)
+    var vx: Float = 0f
+    var vy: Float = 0f
+    var triggered: Boolean = false
+    var triggerDistance: Float = 0f
+    var groundY: Float = 0f
+
     fun topY(): Float = y + height
 
     fun spawn(
@@ -216,7 +267,11 @@ class ObstacleEntity {
         height: Float,
         bobAmplitude: Float = 0f,
         bobSpeed: Float = 0f,
-        breakable: Boolean = true
+        breakable: Boolean = true,
+        vx: Float = 0f,
+        vy: Float = 0f,
+        triggerDistance: Float = 0f,
+        groundY: Float = y
     ) {
         this.active = true
         this.kind = kind
@@ -228,9 +283,25 @@ class ObstacleEntity {
         this.bobAmplitude = bobAmplitude
         this.bobSpeed = bobSpeed
         this.phase = (x * 0.7f) % 6.283f
-        this.breakableByBoost = breakable
-        this.traversableTop = (kind == ObstacleKind.DESERT_ROCK || kind == ObstacleKind.RUIN_PILLAR)
+        this.breakableByBoost = breakable && kind.category != ObstacleCategory.TERRAIN_HAZARD
+        this.traversableTop = when (kind) {
+            ObstacleKind.DESERT_ROCK,
+            ObstacleKind.RUIN_PILLAR,
+            ObstacleKind.LARGE_BOULDER,
+            ObstacleKind.SANDSTONE_STRUCTURE,
+            ObstacleKind.TREE_TRUNK,
+            ObstacleKind.FALLEN_TREE,
+            ObstacleKind.GIANT_MUSHROOM,
+            ObstacleKind.SNOW_BOULDER,
+            ObstacleKind.COLLAPSED_WALL -> true
+            else -> false
+        }
         this.smashed = false
+        this.vx = vx
+        this.vy = vy
+        this.triggered = triggerDistance <= 0f
+        this.triggerDistance = triggerDistance
+        this.groundY = groundY
     }
 }
 
@@ -238,6 +309,7 @@ class CollectibleEntity {
     var active: Boolean = false
     var collected: Boolean = false
     var kind: CollectibleKind = CollectibleKind.ENERGY_FRAGMENT
+    var powerType: MagicalPowerType? = null
     var x: Float = 0f
     var y: Float = 0f
     var baseY: Float = 0f
@@ -245,14 +317,19 @@ class CollectibleEntity {
     var phase: Float = 0f
     var magnetized: Boolean = false
 
-    fun spawn(kind: CollectibleKind, x: Float, y: Float) {
+    fun spawn(kind: CollectibleKind, x: Float, y: Float, powerType: MagicalPowerType? = null) {
         this.active = true
         this.collected = false
         this.kind = kind
+        this.powerType = powerType
         this.x = x
         this.y = y
         this.baseY = y
-        this.radius = if (kind == CollectibleKind.ANCIENT_ARTIFACT) 0.46f else 0.32f
+        this.radius = when (kind) {
+            CollectibleKind.ANCIENT_ARTIFACT -> 0.46f
+            CollectibleKind.MAGICAL_POWER -> 0.48f
+            else -> 0.32f
+        }
         this.phase = (x * 1.15f) % 6.283f
         this.magnetized = false
     }

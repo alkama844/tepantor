@@ -32,19 +32,29 @@ class DynamicBatch2D(maxTriangles: Int = 6144) {
         .asFloatBuffer()
     private var glowVertCount = 0
 
+    private val texQuadArray = FloatArray(6 * 8)
+    private val texQuadBuffer: FloatBuffer = ByteBuffer
+        .allocateDirect(texQuadArray.size * 4)
+        .order(ByteOrder.nativeOrder())
+        .asFloatBuffer()
+
     private var solidShader: GlShaderProgram? = null
     private var glowShader: GlShaderProgram? = null
+    private var texturedShader: GlShaderProgram? = null
 
     fun initGl() {
         solidShader = GlShaderProgram(GlShaderProgram.SOLID_VERTEX_SHADER, GlShaderProgram.SOLID_FRAGMENT_SHADER)
         glowShader = GlShaderProgram(GlShaderProgram.GLOW_VERTEX_SHADER, GlShaderProgram.GLOW_FRAGMENT_SHADER)
+        texturedShader = GlShaderProgram(GlShaderProgram.TEXTURED_VERTEX_SHADER, GlShaderProgram.TEXTURED_FRAGMENT_SHADER)
     }
 
     fun releaseGl() {
         solidShader?.release()
         glowShader?.release()
+        texturedShader?.release()
         solidShader = null
         glowShader = null
+        texturedShader = null
     }
 
     fun begin() {
@@ -253,6 +263,82 @@ class DynamicBatch2D(maxTriangles: Int = 6144) {
         // Restore standard alpha blend
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
         glowVertCount = 0
+    }
+
+    /**
+     * Renders a single UV-scrolled textured quad (zero allocation) with vertical alpha feathering
+     * and dynamic atmospheric color tinting.
+     */
+    fun drawTexturedQuad(
+        mvpMatrix: FloatArray,
+        textureId: Int,
+        left: Float,
+        bottom: Float,
+        right: Float,
+        top: Float,
+        uLeft: Float,
+        uRight: Float,
+        vBottom: Float,
+        vTop: Float,
+        tintR: Float,
+        tintG: Float,
+        tintB: Float,
+        bottomAlpha: Float,
+        topAlpha: Float
+    ) {
+        val shader = texturedShader ?: return
+        if (textureId == 0 || shader.programId == 0) return
+
+        fun putTexVert(idx: Int, x: Float, y: Float, a: Float, u: Float, v: Float) {
+            val base = idx * 8
+            texQuadArray[base] = x
+            texQuadArray[base + 1] = y
+            texQuadArray[base + 2] = tintR
+            texQuadArray[base + 3] = tintG
+            texQuadArray[base + 4] = tintB
+            texQuadArray[base + 5] = a
+            texQuadArray[base + 6] = u
+            texQuadArray[base + 7] = v
+        }
+
+        // OpenGL texels: v=1.0 is bottom of Android Bitmap, v=0.0 is top
+        putTexVert(0, left, bottom, bottomAlpha, uLeft, vBottom)
+        putTexVert(1, right, bottom, bottomAlpha, uRight, vBottom)
+        putTexVert(2, right, top, topAlpha, uRight, vTop)
+
+        putTexVert(3, left, bottom, bottomAlpha, uLeft, vBottom)
+        putTexVert(4, right, top, topAlpha, uRight, vTop)
+        putTexVert(5, left, top, topAlpha, uLeft, vTop)
+
+        GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
+        shader.use()
+        GLES20.glUniformMatrix4fv(shader.mvpMatrixHandle, 1, false, mvpMatrix, 0)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureId)
+        GLES20.glUniform1i(shader.textureUniformHandle, 0)
+
+        texQuadBuffer.clear()
+        texQuadBuffer.put(texQuadArray)
+        texQuadBuffer.position(0)
+
+        val byteStride = 8 * 4
+        GLES20.glEnableVertexAttribArray(shader.positionHandle)
+        GLES20.glVertexAttribPointer(shader.positionHandle, 2, GLES20.GL_FLOAT, false, byteStride, texQuadBuffer)
+
+        texQuadBuffer.position(2)
+        GLES20.glEnableVertexAttribArray(shader.colorHandle)
+        GLES20.glVertexAttribPointer(shader.colorHandle, 4, GLES20.GL_FLOAT, false, byteStride, texQuadBuffer)
+
+        texQuadBuffer.position(6)
+        GLES20.glEnableVertexAttribArray(shader.uvHandle)
+        GLES20.glVertexAttribPointer(shader.uvHandle, 2, GLES20.GL_FLOAT, false, byteStride, texQuadBuffer)
+
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 6)
+
+        GLES20.glDisableVertexAttribArray(shader.positionHandle)
+        GLES20.glDisableVertexAttribArray(shader.colorHandle)
+        GLES20.glDisableVertexAttribArray(shader.uvHandle)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, 0)
     }
 
     private fun putSolidVertex(x: Float, y: Float, r: Float, g: Float, b: Float, a: Float) {

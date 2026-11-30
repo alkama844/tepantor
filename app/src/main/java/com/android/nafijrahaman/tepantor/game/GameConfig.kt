@@ -39,6 +39,8 @@ object GameConfig {
     // Player dimensions & forgiving hitbox
     const val PLAYER_WIDTH = 0.70f
     const val PLAYER_HEIGHT = 1.32f
+    const val PLAYER_SLIDE_HEIGHT = 0.66f
+    const val MANUAL_SLIDE_DURATION = 0.78f
     const val PLAYER_HITBOX_INSET_X = 0.16f
     const val PLAYER_HITBOX_INSET_Y = 0.12f
 
@@ -83,7 +85,9 @@ object GameConfig {
     const val MAGNET_RADIUS = 5.4f
     const val MAGNET_PULL_SPEED = 14.5f
 
-    const val CHASM_DEATH_OFFSET = -5.8f
+    const val CHASM_DEATH_OFFSET = -5.4f
+    const val CHASM_LIP_CLEARANCE = 0.34f
+    const val GROUND_TOP_LAND_TOLERANCE = 0.44f
 
     // World unlock single-run distance thresholds (meters)
     const val WORLD_2_UNLOCK_METERS = 600
@@ -101,5 +105,15 @@ object GameConfig {
     const val MAX_BIRDS = 18
     const val MAX_FOXES = 2
     const val MAX_OWLS = 3
+    const val MAX_DEER = 2
+    const val MAX_RABBITS = 3
+    const val MAX_BUTTERFLIES = 8
+    const val MAX_FIREFLIES = 16
+    const val MAX_WOLVES = 2
+    const val MAX_DECORATIVE_SNAKES = 3
+    const val MAX_SCENERY_STRUCTURES = 18
+    const val MAX_SCENERY_FLORA = 36
+    const val MAX_BACKGROUND_ROCKETS = 3
+    const val MAX_GAMEPLAY_ROCKETS = 2
     const val SCARF_NODE_COUNT = 10
 }

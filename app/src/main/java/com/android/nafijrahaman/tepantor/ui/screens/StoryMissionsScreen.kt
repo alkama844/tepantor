@@ -21,20 +21,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,15 +43,19 @@ import com.android.nafijrahaman.tepantor.data.models.MissionCatalog
 import com.android.nafijrahaman.tepantor.data.models.PlayerProgress
 import com.android.nafijrahaman.tepantor.data.models.StoryMission
 import com.android.nafijrahaman.tepantor.data.models.WorldCatalog
+import com.android.nafijrahaman.tepantor.ui.components.FantasyHeaderBar
+import com.android.nafijrahaman.tepantor.ui.components.FantasyPanel
+import com.android.nafijrahaman.tepantor.ui.components.FantasyPrimaryButton
+import com.android.nafijrahaman.tepantor.ui.components.FantasySecondaryButton
+import com.android.nafijrahaman.tepantor.ui.components.FantasyStatPill
+import com.android.nafijrahaman.tepantor.ui.components.worldAccentColor
+import com.android.nafijrahaman.tepantor.ui.theme.AntiqueBronze
 import com.android.nafijrahaman.tepantor.ui.theme.BengaliFontFamily
 import com.android.nafijrahaman.tepantor.ui.theme.DuskObsidian
-import com.android.nafijrahaman.tepantor.ui.theme.DuskSurface
-import com.android.nafijrahaman.tepantor.ui.theme.EnchantedTeal
-import com.android.nafijrahaman.tepantor.ui.theme.GoldenHorizon
+import com.android.nafijrahaman.tepantor.ui.theme.EmeraldCanopy
 import com.android.nafijrahaman.tepantor.ui.theme.HorizonMist
 import com.android.nafijrahaman.tepantor.ui.theme.HorizonSand
 import com.android.nafijrahaman.tepantor.ui.theme.JetBrainsMonoFont
-import com.android.nafijrahaman.tepantor.ui.theme.MutedOutline
 
 @Composable
 fun StoryMissionsScreen(
@@ -69,52 +70,33 @@ fun StoryMissionsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DuskObsidian.copy(alpha = 0.92f))
+            .background(
+                Brush.verticalGradient(
+                    0f to DuskObsidian.copy(alpha = 0.90f),
+                    1f to DuskObsidian.copy(alpha = 0.97f)
+                )
+            )
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 24.dp, vertical = 14.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        FantasyHeaderBar(
+            title = stringResource(R.string.story_title),
+            isBn = isBn,
+            backTestTag = "story_back_button",
+            onBack = onBack
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
-                    onClick = onBack,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .testTag("story_back_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(R.string.back_cd),
-                        tint = HorizonSand
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.story_title),
-                    style = if (isBn) {
-                        MaterialTheme.typography.headlineMedium.copy(fontFamily = BengaliFontFamily, letterSpacing = 0.sp)
-                    } else {
-                        MaterialTheme.typography.headlineMedium
-                    },
-                    color = GoldenHorizon
-                )
-            }
-            Text(
+            FantasyStatPill(
                 text = stringResource(
                     R.string.story_completed_count,
                     progress.completedMissionIds.size,
                     MissionCatalog.missions.size
                 ),
-                fontFamily = if (isBn) BengaliFontFamily else JetBrainsMonoFont,
-                fontSize = 12.sp,
-                color = EnchantedTeal
+                accentColor = EmeraldCanopy,
+                isBn = isBn
             )
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -146,20 +128,19 @@ private fun StoryMissionRow(
 ) {
     val isBn = language == AppLanguage.BENGALI
     val world = WorldCatalog.byId(mission.worldId)
-    Surface(
+    val accent = worldAccentColor(mission.worldId)
+
+    FantasyPanel(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("mission_card_${mission.id}"),
-        color = DuskSurface,
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(
-            1.dp,
-            when {
-                completed -> EnchantedTeal.copy(alpha = 0.6f)
-                worldUnlocked -> MutedOutline
-                else -> MutedOutline.copy(alpha = 0.35f)
-            }
-        )
+        borderColor = when {
+            completed -> EmeraldCanopy.copy(alpha = 0.65f)
+            worldUnlocked -> accent.copy(alpha = 0.55f)
+            else -> AntiqueBronze.copy(alpha = 0.30f)
+        },
+        cornerRadius = 16.dp,
+        showCornerAccents = false
     ) {
         Row(
             modifier = Modifier
@@ -168,7 +149,7 @@ private fun StoryMissionRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -181,13 +162,13 @@ private fun StoryMissionRow(
                         ),
                         fontFamily = if (isBn) BengaliFontFamily else JetBrainsMonoFont,
                         fontSize = 10.sp,
-                        color = GoldenHorizon
+                        color = accent
                     )
                     if (completed) {
                         Icon(
                             imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
-                            tint = EnchantedTeal,
+                            tint = EmeraldCanopy,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -217,39 +198,39 @@ private fun StoryMissionRow(
                     } else {
                         MaterialTheme.typography.bodyMedium.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium)
                     },
-                    color = EnchantedTeal
+                    color = EmeraldCanopy
                 )
             }
 
             Spacer(modifier = Modifier.width(12.dp))
 
             if (worldUnlocked) {
-                Button(
-                    onClick = onStart,
-                    modifier = Modifier
-                        .height(48.dp)
-                        .testTag("start_mission_${mission.id}"),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (completed) DuskObsidian else GoldenHorizon,
-                        contentColor = if (completed) HorizonSand else DuskObsidian
+                if (completed) {
+                    FantasySecondaryButton(
+                        text = stringResource(R.string.story_replay),
+                        icon = Icons.Rounded.PlayArrow,
+                        onClick = onStart,
+                        isBn = isBn,
+                        borderColor = EmeraldCanopy.copy(alpha = 0.65f),
+                        iconTint = EmeraldCanopy,
+                        modifier = Modifier.testTag("start_mission_${mission.id}"),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                     )
-                ) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.story_start), modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(if (completed) R.string.story_replay else R.string.story_start),
-                        style = if (isBn) {
-                            MaterialTheme.typography.labelLarge.copy(fontFamily = BengaliFontFamily, fontSize = 12.sp, letterSpacing = 0.sp)
-                        } else {
-                            MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp)
-                        }
+                } else {
+                    FantasyPrimaryButton(
+                        text = stringResource(R.string.story_start),
+                        icon = Icons.Rounded.PlayArrow,
+                        onClick = onStart,
+                        isBn = isBn,
+                        modifier = Modifier.testTag("start_mission_${mission.id}"),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
                     )
                 }
             } else {
                 Surface(
-                    color = DuskObsidian.copy(alpha = 0.7f),
-                    shape = RoundedCornerShape(12.dp)
+                    color = DuskObsidian.copy(alpha = 0.72f),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, AntiqueBronze.copy(alpha = 0.35f))
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),

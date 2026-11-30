@@ -1,10 +1,12 @@
 package com.android.nafijrahaman.tepantor.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,14 +15,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material3.AlertDialog
@@ -28,13 +27,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -46,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -55,17 +51,22 @@ import com.android.nafijrahaman.tepantor.data.models.AppLanguage
 import com.android.nafijrahaman.tepantor.data.models.ControlMode
 import com.android.nafijrahaman.tepantor.data.models.GameSettings
 import com.android.nafijrahaman.tepantor.data.models.GraphicsQuality
+import com.android.nafijrahaman.tepantor.ui.components.FantasyHeaderBar
+import com.android.nafijrahaman.tepantor.ui.components.FantasyPanel
+import com.android.nafijrahaman.tepantor.ui.components.FantasySecondaryButton
+import com.android.nafijrahaman.tepantor.ui.theme.AntiqueBronze
 import com.android.nafijrahaman.tepantor.ui.theme.BengaliFontFamily
 import com.android.nafijrahaman.tepantor.ui.theme.CrimsonScarf
 import com.android.nafijrahaman.tepantor.ui.theme.DuskObsidian
 import com.android.nafijrahaman.tepantor.ui.theme.DuskSurface
-import com.android.nafijrahaman.tepantor.ui.theme.EnchantedTeal
+import com.android.nafijrahaman.tepantor.ui.theme.EmeraldCanopy
 import com.android.nafijrahaman.tepantor.ui.theme.GoldenHorizon
 import com.android.nafijrahaman.tepantor.ui.theme.HorizonMist
 import com.android.nafijrahaman.tepantor.ui.theme.HorizonSand
 import com.android.nafijrahaman.tepantor.ui.theme.JetBrainsMonoFont
 import com.android.nafijrahaman.tepantor.ui.theme.MutedOutline
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     settings: GameSettings,
@@ -93,79 +94,45 @@ fun SettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DuskObsidian.copy(alpha = 0.94f))
+            .background(
+                Brush.verticalGradient(
+                    0f to DuskObsidian.copy(alpha = 0.92f),
+                    1f to DuskObsidian.copy(alpha = 0.98f)
+                )
+            )
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 24.dp, vertical = 14.dp)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        FantasyHeaderBar(
+            title = stringResource(R.string.settings_title),
+            isBn = isBn,
+            backTestTag = "settings_back_button",
+            onBack = onBack
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
-                    onClick = onBack,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .testTag("settings_back_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(R.string.back_cd),
-                        tint = HorizonSand
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.settings_title),
-                    style = if (isBn) {
-                        MaterialTheme.typography.headlineMedium.copy(fontFamily = BengaliFontFamily, letterSpacing = 0.sp)
-                    } else {
-                        MaterialTheme.typography.headlineMedium
-                    },
-                    color = GoldenHorizon
-                )
-            }
+            FantasySecondaryButton(
+                text = stringResource(R.string.controls_guide_title),
+                icon = Icons.Rounded.TouchApp,
+                onClick = { showControlsGuide = true },
+                isBn = isBn,
+                borderColor = GoldenHorizon.copy(alpha = 0.65f),
+                iconTint = GoldenHorizon,
+                modifier = Modifier.testTag("settings_controls_guide_button"),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+            )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(
-                    onClick = { showControlsGuide = true },
-                    modifier = Modifier
-                        .height(48.dp)
-                        .testTag("settings_controls_guide_button"),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, GoldenHorizon.copy(alpha = 0.65f)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = HorizonSand)
-                ) {
-                    Icon(Icons.Rounded.TouchApp, contentDescription = stringResource(R.string.controls_guide_title), tint = GoldenHorizon, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        stringResource(R.string.controls_guide_title),
-                        style = if (isBn) MaterialTheme.typography.labelLarge.copy(fontFamily = BengaliFontFamily, fontSize = 12.sp, letterSpacing = 0.sp)
-                        else MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp)
-                    )
-                }
-
-                OutlinedButton(
-                    onClick = { showResetConfirm = true },
-                    modifier = Modifier
-                        .height(48.dp)
-                        .testTag("settings_reset_button"),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, CrimsonScarf.copy(alpha = 0.7f)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = CrimsonScarf)
-                ) {
-                    Icon(Icons.Rounded.DeleteForever, contentDescription = stringResource(R.string.settings_reset_save), modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        stringResource(R.string.settings_reset_save),
-                        style = if (isBn) MaterialTheme.typography.labelLarge.copy(fontFamily = BengaliFontFamily, fontSize = 12.sp, letterSpacing = 0.sp)
-                        else MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp)
-                    )
-                }
-            }
+            FantasySecondaryButton(
+                text = stringResource(R.string.settings_reset_save),
+                icon = Icons.Rounded.DeleteForever,
+                onClick = { showResetConfirm = true },
+                isBn = isBn,
+                borderColor = CrimsonScarf.copy(alpha = 0.72f),
+                iconTint = CrimsonScarf,
+                contentColor = CrimsonScarf,
+                modifier = Modifier.testTag("settings_reset_button"),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+            )
         }
 
         // Two-column landscape settings layout
@@ -173,7 +140,7 @@ fun SettingsScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Left column: Language, Graphics, Controls & Accessibility
+            // Left column: Language, Adaptive Graphics, Controls & Accessibility
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -186,7 +153,7 @@ fun SettingsScreen(
                                 selected = selected,
                                 onClick = { onLanguageChange(lang) },
                                 modifier = Modifier
-                                    .height(44.dp)
+                                    .height(48.dp)
                                     .testTag("language_${lang.key}"),
                                 label = {
                                     Text(
@@ -205,10 +172,20 @@ fun SettingsScreen(
                 }
 
                 SettingsCard(title = stringResource(R.string.settings_graphics), isBn = isBn) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GraphicsQuality.entries.forEach { q ->
+                    val orderedQualities = listOf(
+                        GraphicsQuality.AUTO,
+                        GraphicsQuality.LOW,
+                        GraphicsQuality.MEDIUM,
+                        GraphicsQuality.HIGH
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        orderedQualities.forEach { q ->
                             val selected = settings.graphicsQuality == q
                             val qLabel = when (q) {
+                                GraphicsQuality.AUTO -> stringResource(R.string.settings_quality_auto)
                                 GraphicsQuality.LOW -> stringResource(R.string.settings_quality_low)
                                 GraphicsQuality.MEDIUM -> stringResource(R.string.settings_quality_medium)
                                 GraphicsQuality.HIGH -> stringResource(R.string.settings_quality_high)
@@ -217,7 +194,7 @@ fun SettingsScreen(
                                 selected = selected,
                                 onClick = { onQualityChange(q) },
                                 modifier = Modifier
-                                    .height(44.dp)
+                                    .height(48.dp)
                                     .testTag("quality_${q.key}"),
                                 label = {
                                     Text(
@@ -233,10 +210,21 @@ fun SettingsScreen(
                             )
                         }
                     }
+                    if (settings.graphicsQuality == GraphicsQuality.AUTO) {
+                        Text(
+                            text = stringResource(R.string.settings_graphics_auto_desc),
+                            style = if (isBn) MaterialTheme.typography.bodyMedium.copy(fontFamily = BengaliFontFamily, fontSize = 11.sp, lineHeight = 17.sp)
+                            else MaterialTheme.typography.bodyMedium.copy(fontSize = 11.sp),
+                            color = HorizonMist
+                        )
+                    }
                 }
 
                 SettingsCard(title = stringResource(R.string.settings_controls), isBn = isBn) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         ControlMode.entries.forEach { mode ->
                             val selected = settings.controlMode == mode
                             val mLabel = when (mode) {
@@ -247,7 +235,7 @@ fun SettingsScreen(
                                 selected = selected,
                                 onClick = { onControlModeChange(mode) },
                                 modifier = Modifier
-                                    .height(44.dp)
+                                    .height(48.dp)
                                     .testTag("control_${mode.key}"),
                                 label = {
                                     Text(
@@ -257,7 +245,7 @@ fun SettingsScreen(
                                     )
                                 },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = EnchantedTeal,
+                                    selectedContainerColor = EmeraldCanopy,
                                     selectedLabelColor = DuskObsidian
                                 )
                             )
@@ -407,11 +395,11 @@ fun SettingsScreen(
 
 @Composable
 private fun SettingsCard(title: String, isBn: Boolean, content: @Composable () -> Unit) {
-    Surface(
+    FantasyPanel(
         modifier = Modifier.fillMaxWidth(),
-        color = DuskSurface,
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MutedOutline.copy(alpha = 0.7f))
+        borderColor = AntiqueBronze.copy(alpha = 0.52f),
+        cornerRadius = 16.dp,
+        showCornerAccents = false
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -465,7 +453,7 @@ private fun SettingsToggleRow(
             modifier = Modifier.testTag(tag),
             colors = SwitchDefaults.colors(
                 checkedThumbColor = DuskObsidian,
-                checkedTrackColor = EnchantedTeal
+                checkedTrackColor = EmeraldCanopy
             )
         )
     }
@@ -502,7 +490,7 @@ private fun VolumeSliderRow(
             onValueChange = onValueChange,
             enabled = enabled,
             modifier = Modifier
-                .height(32.dp)
+                .height(34.dp)
                 .testTag(tag),
             colors = SliderDefaults.colors(
                 thumbColor = GoldenHorizon,

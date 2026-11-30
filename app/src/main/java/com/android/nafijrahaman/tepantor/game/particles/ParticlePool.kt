@@ -11,7 +11,9 @@ enum class ParticleStyle {
     SAND_SPRAY,
     GLOW_SPARK,
     WIND_STREAK,
-    RAIN_DROP
+    RAIN_DROP,
+    SNOW_FLAKE,
+    FLOATING_LEAF
 }
 
 /**
@@ -151,6 +153,13 @@ class ParticlePool(private val capacity: Int = GameConfig.MAX_PARTICLES) {
                 ParticleStyle.RAIN_DROP -> Unit
                 ParticleStyle.WIND_STREAK -> Unit
                 ParticleStyle.DUST_SOFT -> vy[i] += 0.15f * dt
+                ParticleStyle.SNOW_FLAKE -> {
+                    x[i] += sin(life[i] * 3.4f + i) * 0.55f * dt
+                }
+                ParticleStyle.FLOATING_LEAF -> {
+                    x[i] += sin(life[i] * 2.6f + i) * 0.85f * dt
+                    y[i] += cos(life[i] * 3.1f + i) * 0.35f * dt
+                }
             }
         }
     }

@@ -63,12 +63,15 @@ class EnvironmentSystem {
         private set
     var rainIntensity: Float = 0f
         private set
+    var snowIntensity: Float = 0f
+        private set
     var lightningFlash: Float = 0f
         private set
     var ambientLightFactor: Float = 0.85f
         private set
 
     private var worldTintBias: RgbColor = RgbColor(1f, 1f, 1f)
+    private var targetWorldTintBias: RgbColor = RgbColor(1f, 1f, 1f)
     private var lightningCooldown: Float = 10f
     private var thunderRequested: Boolean = false
 
@@ -84,12 +87,18 @@ class EnvironmentSystem {
         startWeather: WeatherType = WeatherType.CLEAR
     ) {
         worldTintBias = world.palette.skyTintBias
+        targetWorldTintBias = world.palette.skyTintBias
         weatherPool = world.weatherPool.ifEmpty { listOf(WeatherType.CLEAR) }
         weatherIndex = weatherPool.indexOf(startWeather).coerceAtLeast(0)
         currentWeather = startWeather
         weatherTimer = 0f
         stormIntensity = if (startWeather == WeatherType.STORM) 0.35f else 0f
-        cloudCoverage = if (startWeather == WeatherType.STORM) 0.6f else 0.26f
+        snowIntensity = if (startWeather == WeatherType.SNOW) 0.72f else 0f
+        cloudCoverage = when (startWeather) {
+            WeatherType.STORM -> 0.60f
+            WeatherType.SNOW -> 0.58f
+            else -> 0.26f
+        }
         cloudScrollOffset = 0f
         lightningFlash = 0f
         lightningCooldown = 11f
@@ -98,9 +107,26 @@ class EnvironmentSystem {
         applyAtmosphericCurves(0f, reducedMotion = false)
     }
 
+    /**
+     * Smoothly transitions atmospheric tinting and weather pool to [nextWorld]
+     * without resetting the continuous time-of-day progression or causing visual flashes.
+     */
+    fun transitionToWorld(nextWorld: WorldConfig) {
+        targetWorldTintBias = nextWorld.palette.skyTintBias
+        weatherPool = nextWorld.weatherPool.ifEmpty { listOf(WeatherType.CLEAR) }
+        if (currentWeather !in weatherPool) {
+            weatherIndex = 0
+            currentWeather = weatherPool.first()
+            weatherTimer = 0f
+        } else {
+            weatherIndex = weatherPool.indexOf(currentWeather).coerceAtLeast(0)
+        }
+    }
+
     fun update(dt: Float, reducedMotion: Boolean) {
         timeNormalized = (timeNormalized + dt / dayCycleDurationSeconds) % 1f
         cloudScrollOffset += dt * (0.012f + windStrength * 0.025f)
+        worldTintBias = worldTintBias.lerp(targetWorldTintBias, (dt * 0.65f).coerceIn(0f, 1f))
 
         weatherTimer += dt
         if (weatherTimer >= weatherCycleSeconds) {
@@ -182,6 +208,7 @@ class EnvironmentSystem {
             WeatherType.WIND -> 0.85f
             WeatherType.FOG -> 0.15f
             WeatherType.RAIN -> 0.48f
+            WeatherType.SNOW -> 0.52f
             WeatherType.STORM -> 0.35f + stormIntensity * 0.65f
         }
         val targetFog = when (currentWeather) {
@@ -189,6 +216,7 @@ class EnvironmentSystem {
             WeatherType.WIND -> 0.15f
             WeatherType.FOG -> 0.42f
             WeatherType.RAIN -> 0.24f
+            WeatherType.SNOW -> 0.28f
             WeatherType.STORM -> 0.16f + stormIntensity * 0.24f
         }
         val targetRain = when (currentWeather) {
@@ -196,11 +224,16 @@ class EnvironmentSystem {
             WeatherType.STORM -> ((stormIntensity - 0.28f) / 0.72f).coerceIn(0f, 0.90f)
             else -> 0f
         }
+        val targetSnow = when (currentWeather) {
+            WeatherType.SNOW -> 0.85f
+            else -> 0f
+        }
         val targetClouds = when (currentWeather) {
             WeatherType.CLEAR -> 0.24f
             WeatherType.WIND -> 0.42f
             WeatherType.FOG -> 0.52f
             WeatherType.RAIN -> 0.74f
+            WeatherType.SNOW -> 0.64f
             WeatherType.STORM -> 0.35f + stormIntensity * 0.62f
         }
 
@@ -208,6 +241,7 @@ class EnvironmentSystem {
         windStrength += (targetWind - windStrength) * blend
         fogDensity += (targetFog - fogDensity) * blend
         rainIntensity += (targetRain - rainIntensity) * blend
+        snowIntensity += (targetSnow - snowIntensity) * blend
         cloudCoverage += (targetClouds - cloudCoverage) * blend
 
         // Stages 5 & 6: Occasional distant thunder & subtle sheet lightning only at storm peak

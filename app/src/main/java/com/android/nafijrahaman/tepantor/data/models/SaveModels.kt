@@ -9,13 +9,22 @@ enum class AppLanguage(val key: String, val localeTag: String, val nativeLabel: 
     }
 }
 
-enum class GraphicsQuality(val key: String, val label: String, val particleScale: Float, val extraParallax: Boolean) {
-    LOW("low", "Low", 0.45f, false),
-    MEDIUM("medium", "Medium", 0.75f, true),
-    HIGH("high", "High", 1.0f, true);
+enum class GraphicsQuality(
+    val key: String,
+    val label: String,
+    val particleScale: Float,
+    val extraParallax: Boolean,
+    val textureSampleSize: Int,
+    val enableAtmosphericRays: Boolean,
+    val enableDetailedFoliage: Boolean
+) {
+    AUTO("auto", "Auto", 1.0f, true, 1, true, true),
+    LOW("low", "Low", 0.45f, false, 2, false, false),
+    MEDIUM("medium", "Medium", 0.75f, true, 1, true, true),
+    HIGH("high", "High", 1.0f, true, 1, true, true);
 
     companion object {
-        fun fromKey(key: String?): GraphicsQuality = entries.firstOrNull { it.key == key } ?: HIGH
+        fun fromKey(key: String?): GraphicsQuality = entries.firstOrNull { it.key == key } ?: AUTO
     }
 }
 
@@ -38,7 +47,7 @@ enum class ControlMode(val key: String, val label: String, val description: Stri
 
 data class GameSettings(
     val language: AppLanguage = AppLanguage.ENGLISH,
-    val graphicsQuality: GraphicsQuality = GraphicsQuality.HIGH,
+    val graphicsQuality: GraphicsQuality = GraphicsQuality.AUTO,
     val masterVolume: Float = 0.85f,
     val musicVolume: Float = 0.55f,
     val ambienceVolume: Float = 0.60f,

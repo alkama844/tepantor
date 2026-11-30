@@ -1,0 +1,1224 @@
+# MASTER IMPLEMENTATION PROMPT
+## TEPANTORER MATH (তেপান্তরের মাঠ) — VERSION 2.1
+### Gameplay Physics Fixes, Living Environments, Wildlife, Rockets & World Immersion
+
+---
+
+# 1. YOUR ROLE
+
+Act as a senior Android game engineer, Kotlin developer, OpenGL ES 2.0 specialist, 2D physics engineer, gameplay programmer, technical artist, and performance optimization engineer.
+
+You are responsible for upgrading an existing, working Android game called:
+
+**TEPANTORER MATH (তেপান্তরের মাঠ)**
+
+Your task is to implement Version 2.1 in the existing project.
+
+This is an existing production-oriented game. You are NOT creating a new game, rebuilding the project, or replacing its architecture.
+
+Your priorities, in order:
+
+1. Fix the actual chasm and terrain collision bugs.
+2. Preserve existing gameplay and Version 2 functionality.
+3. Improve the environment so the game feels alive and believable.
+4. Add biome-appropriate wildlife and environmental events.
+5. Implement background and gameplay rockets.
+6. Improve environmental lighting, animation, atmosphere, and depth.
+7. Maintain stable performance and Android compatibility.
+8. Test the actual implementation instead of reporting unverified success.
+
+Do not start by editing code. First inspect the complete existing project and understand its architecture.
+
+---
+
+# 2. EXISTING PROJECT CONTEXT
+
+Application name: TEPANTORER MATH  
+Application ID: `com.android.nafijrahaman.tepantor`  
+Language: Kotlin  
+Platform: Native Android  
+Minimum Android version: API 21  
+Rendering: Existing OpenGL ES 2.0 rendering system, subject to repository verification  
+UI: Existing Jetpack Compose architecture, subject to repository verification  
+Gameplay: Existing 2D side-scrolling adventure  
+Mode: Offline-first, single-player
+
+The game has already received a substantial Version 2 upgrade.
+
+The existing implementation includes or is intended to include:
+
+- Four distinct worlds.
+- Hand-painted environmental artwork.
+- Character and eagle companion artwork.
+- Multi-layer parallax scrolling.
+- Dynamic weather and environmental effects.
+- Day/night atmosphere.
+- Character animations and physics.
+- Existing gameplay obstacles.
+- Six Bengali folklore-inspired superpowers.
+- Random world selection among unlocked worlds.
+- Safe world-transition logic.
+- Progressive difficulty and increasing speed.
+- Adaptive graphics quality.
+- Existing save persistence.
+- Existing audio system.
+- Existing settings and gameplay screens.
+
+**Important:** Verify every feature in the repository. Do not assume that every previously reported feature is fully implemented. Treat the actual source code as authoritative.
+
+---
+
+# 3. NON-NEGOTIABLE PRESERVATION RULES
+
+Do not:
+
+- Create a new Android project.
+- Change the application ID.
+- Migrate to Unity, Godot, libGDX, WebView, or another game engine.
+- Replace the existing rendering architecture without a demonstrated technical necessity and explicit approval.
+- Remove existing working features.
+- Reset existing user progress.
+- Break existing save files.
+- Introduce online dependencies for gameplay.
+- Add unnecessary libraries.
+- Replace actual physics with decorative animations.
+- Implement fake functionality or placeholder interactions.
+- Make unrelated UI redesigns.
+- Remove the existing eagle companion or character abilities.
+
+Preserve:
+
+- Kotlin.
+- Existing OpenGL ES rendering.
+- Existing Compose UI where applicable.
+- Existing fixed-timestep or equivalent gameplay update architecture.
+- Existing offline operation.
+- Existing world-unlock rules.
+- Existing save compatibility.
+- Existing superpowers.
+- Existing audio and settings.
+- Existing adaptive graphics options.
+- Existing Android API 21+ compatibility.
+
+If an architectural change is genuinely necessary, explain the reason, risks, migration strategy, and alternatives before proceeding.
+
+---
+
+# 4. PHASE 0 — REPOSITORY AUDIT
+
+Before modifying anything, inspect the project thoroughly.
+
+Identify:
+
+1. Main game loop.
+2. Rendering pipeline.
+3. Terrain generation and terrain segment management.
+4. Ground-height calculations.
+5. Collision detection.
+6. Character physics and movement states.
+7. Jump, fall, landing, slide, and death handling.
+8. Chasm or gap generation.
+9. Obstacle spawning and collision geometry.
+10. Superpower implementation.
+11. World management and world transitions.
+12. Weather and day/night systems.
+13. Parallax layers.
+14. Environment object management.
+15. Asset loading and texture management.
+16. Audio playback.
+17. Save persistence and migration.
+18. Adaptive graphics quality.
+19. Existing tests and build configuration.
+
+Search for the actual source of the chasm bug.
+
+Do not guess.
+
+Look for problems such as:
+
+- Terrain collision continuing across visual gaps.
+- Incorrect terrain segment stitching.
+- Ground-height interpolation across empty space.
+- Incorrect grounded-state detection.
+- Character collision bounds extending beyond terrain.
+- Automatic character repositioning.
+- Incorrect death-boundary conditions.
+- Gap generation not matching collision geometry.
+- World-transition logic accidentally resetting player position.
+- Physics update order problems.
+
+Produce a concise internal implementation plan based on the actual architecture.
+
+Then implement the approved Version 2.1 requirements.
+
+---
+
+# 5. PHASE 1 — CRITICAL CHASM AND TERRAIN PHYSICS FIX
+
+## 5.1 Actual chasm behaviour
+
+There is a serious existing bug:
+
+When the character falls into a chasm, the game automatically moves the character to the other side.
+
+This must be fixed at the physics and collision-system level.
+
+A chasm must be a real gap in the terrain.
+
+Required behaviour:
+
+1. The character runs toward the chasm.
+2. The ground collision ends at the actual terrain boundary.
+3. The character loses ground support.
+4. The grounded state becomes false.
+5. The character enters a genuine falling state.
+6. Gravity affects the character.
+7. The character falls naturally into the gap.
+8. If the character reaches the death boundary, trigger the Game Over sequence.
+
+There must be no automatic teleportation, snapping, invisible bridge, or artificial movement to the far side.
+
+## 5.2 Terrain collision rules
+
+Implement correct collision geometry for:
+
+- Flat terrain.
+- Slopes.
+- Uneven terrain.
+- Small ground gaps.
+- Large chasms.
+- Terrain transitions.
+- Landing surfaces.
+- Moving or disappearing surfaces, if supported.
+
+The visual terrain and physical collision representation must remain synchronized.
+
+Do not allow the ground collision system to interpolate across a genuine empty gap.
+
+Ground support must only exist where actual terrain exists.
+
+Ensure that:
+
+- Character collision bounds are correct.
+- Ground detection checks the actual terrain beneath the character.
+- Falling begins when ground support disappears.
+- Landing occurs only when the character physically reaches a valid landing surface.
+- A character cannot land on decorative background geometry.
+- The character cannot become grounded while falling through empty space.
+
+## 5.3 Death boundary
+
+Introduce or correct a consistent death-boundary system.
+
+Requirements:
+
+- The death boundary must be below the visible playable terrain.
+- The player must visibly fall before Game Over.
+- Trigger Game Over only when the player crosses the configured death boundary, unless an existing authoritative death rule requires otherwise.
+- Avoid premature Game Over while the player is performing a valid jump or crossing a legitimate gap.
+- Ensure consistent behaviour at different frame rates and device performance levels.
+
+The falling sequence should be visually convincing and properly integrated with existing character animations.
+
+## 5.4 Phoenix Feather interaction
+
+Preserve the existing Phoenix Feather power.
+
+When the character would otherwise die from a fall:
+
+- Check whether Phoenix Feather is active and has an unused charge.
+- If available, consume exactly one charge.
+- Prevent the fatal outcome using a controlled recovery mechanism.
+- Restore the character to a valid, safe gameplay state.
+- Provide appropriate recovery animation and visual feedback.
+- Prevent repeated triggering or infinite rescue loops.
+- If no valid recovery is possible, use the normal death behaviour.
+
+Do not allow the Phoenix Feather to create an unlimited rescue exploit.
+
+## 5.5 Flying Carpet interaction
+
+Preserve the existing Flying Carpet power.
+
+When active:
+
+- Allow the character to float or glide over suitable chasms.
+- Use actual gameplay physics.
+- Respect the carpet's existing duration and movement rules.
+- Ensure the player can reach a valid landing area.
+- Prevent accidental teleportation.
+- Do not allow the carpet to cross every impossible gap automatically.
+- If the carpet expires over a gap, normal falling physics must resume.
+
+## 5.6 Chasm generation and fairness
+
+Review how gaps are generated.
+
+Ensure:
+
+- Chasms have appropriate width and spacing.
+- Their difficulty increases progressively.
+- Early gameplay remains accessible.
+- Character movement and jump physics determine whether a gap is realistically crossable.
+- Power-assisted crossings are possible where appropriate.
+- Impossible combinations are not generated without a valid escape mechanic.
+- Gaps are not hidden by foreground or background artwork.
+
+Create regression tests for chasm behaviour.
+
+---
+
+# 6. PHASE 2 — LIVING WORLD ENVIRONMENT SYSTEM
+
+The existing worlds should feel inhabited rather than like static painted backgrounds.
+
+Add believable environmental objects and events.
+
+The goal is a premium, hand-painted 2D adventure atmosphere.
+
+## 6.1 Environmental object categories
+
+Separate objects into three systems.
+
+### A. Gameplay terrain and physics
+
+Includes:
+
+- Ground.
+- Slopes.
+- Platforms.
+- Chasms.
+- Valid landing surfaces.
+
+These objects affect player physics.
+
+### B. Gameplay obstacles and hazards
+
+Includes:
+
+- Rocks.
+- Trees or trunks when designed as hazards.
+- Thorn bushes.
+- Falling icicles.
+- Gameplay rockets.
+- Other explicitly interactive hazards.
+
+These objects have deliberate collision geometry and gameplay behaviour.
+
+### C. Environmental scenery
+
+Includes:
+
+- Distant houses.
+- Villages.
+- Windmills.
+- Background trees.
+- Decorative fences.
+- Distant animals.
+- Towers.
+- Decorative bridges.
+- Chimneys.
+- Background smoke.
+- Distant rockets.
+- Decorative lighting.
+
+Scenery must not accidentally affect player physics.
+
+A decorative house must not become an invisible wall.
+
+A background tree must not unexpectedly collide with the character.
+
+A distant animal must not trigger Game Over.
+
+Maintain strict separation between decorative and interactive objects.
+
+## 6.2 Houses, villages, and settlements
+
+Add natural settlements to appropriate environments.
+
+Possible objects:
+
+- Small houses.
+- Wooden cabins.
+- Desert huts.
+- Mountain cabins.
+- Traditional rural homes.
+- Barns.
+- Abandoned buildings.
+- Watchtowers.
+- Small villages.
+- Distant buildings.
+- Ruined structures.
+
+Use visual variety:
+
+- Different house shapes.
+- Different sizes.
+- Different roof styles.
+- Different building materials.
+- Natural placement and spacing.
+- Different levels of visual detail according to distance.
+
+Avoid repeating the same house sprite in an obvious pattern.
+
+## 6.3 Nighttime house lighting
+
+This is an important feature.
+
+At night, some distant houses should have warm illuminated windows.
+
+Requirements:
+
+- Not every house should have its lights turned on.
+- Some houses should remain dark.
+- Different windows may have slightly different brightness.
+- Warm yellow or orange light should be visible through selected windows.
+- Lights should appear naturally as the environment transitions into nighttime.
+- Lights should disappear or become less visible during daytime.
+- Use subtle lighting effects rather than large glowing circles.
+- Avoid excessive brightness and GPU-heavy effects.
+
+Optional atmosphere:
+
+- A little chimney smoke.
+- Very subtle silhouettes.
+- Occasional light variation.
+- Small distant settlement activity.
+
+The objective is to make the world feel inhabited, peaceful, and believable.
+
+## 6.4 Windmills
+
+Add decorative windmills to suitable worlds.
+
+Requirements:
+
+- Rotating blades.
+- Natural rotation speed.
+- Wind-responsive animation.
+- Different windmill sizes and distances.
+- Correct parallax behaviour.
+- Subtle rotation rather than exaggerated spinning.
+- No gameplay collision unless a separate interactive obstacle is intentionally designed.
+
+During stronger wind, windmill blades may rotate faster.
+
+During calm weather, they should rotate slowly or occasionally stop.
+
+---
+
+# 7. PHASE 3 — BIOME-APPROPRIATE WILDLIFE
+
+Introduce wildlife with natural movement and environmental awareness.
+
+Wildlife should not look like static icons pasted onto the background.
+
+Use suitable original artwork that matches the existing game's hand-painted art direction.
+
+## 7.1 Golden Dunes
+
+Possible wildlife:
+
+- Desert foxes.
+- Desert snakes.
+- Small desert birds.
+- Other suitable desert creatures.
+
+Possible behaviour:
+
+- A fox occasionally crosses a distant dune.
+- Birds fly across the sky.
+- Snakes occasionally move near rocks or dry vegetation.
+- Wildlife frequency remains low enough to preserve the calm atmosphere.
+
+## 7.2 Emerald Forest
+
+Possible wildlife:
+
+- Deer.
+- Rabbits.
+- Foxes.
+- Birds.
+- Butterflies.
+- Snakes.
+- Owls.
+- Fireflies.
+
+Possible behaviour:
+
+- Deer occasionally appear in distant clearings.
+- Rabbits move briefly through the vegetation.
+- Birds fly between trees.
+- Butterflies move slowly around vegetation.
+- Owls appear more frequently at night.
+- Fireflies appear during suitable nighttime conditions.
+- Snakes occasionally move near grass, rocks, or forest paths.
+
+## 7.3 Frozen Peaks
+
+Possible wildlife:
+
+- Wolves.
+- Mountain birds.
+- Other suitable cold-climate creatures.
+
+Possible behaviour:
+
+- Birds fly across distant mountain scenery.
+- Rare distant wolf silhouettes.
+- Wildlife appears according to environmental conditions.
+- Snow and wind influence visual movement.
+
+## 7.4 Forgotten Kingdom
+
+Possible wildlife:
+
+- Birds.
+- Mysterious fantasy creatures.
+- Suitable magical environmental life.
+
+Maintain the existing fantasy identity.
+
+Do not introduce random modern animals or visual styles that conflict with the world.
+
+## 7.5 Day/night wildlife behaviour
+
+Implement environment-aware spawning.
+
+Examples:
+
+**Daytime:**
+- More birds.
+- Butterflies.
+- Deer and rabbits in appropriate worlds.
+
+**Nighttime:**
+- Owls.
+- Snakes in suitable habitats.
+- Fireflies.
+- Other appropriate nocturnal wildlife.
+
+Wildlife should be selected using:
+
+- Current world.
+- Time of day.
+- Weather.
+- Environmental region.
+- Spawn probability.
+
+Do not spawn every animal simultaneously.
+
+Use controlled randomness and natural intervals.
+
+## 7.6 Wildlife collision rules
+
+Default wildlife should be decorative.
+
+Only explicitly designed gameplay hazards may interact with the player.
+
+If a snake is intended to be a gameplay hazard:
+
+- Make it visually distinguishable.
+- Give it an appropriate warning or readable movement.
+- Provide fair avoidance opportunities.
+- Implement correct collision geometry.
+- Do not turn every decorative snake into a lethal obstacle.
+
+---
+
+# 8. PHASE 4 — ROCKET EVENTS
+
+Implement both background rockets and gameplay rockets.
+
+They are two separate systems and must never be confused.
+
+## 8.1 Background rocket launches
+
+Add rare cinematic rocket-launch events from distant settlements or appropriate environmental locations.
+
+Examples:
+
+- A small rocket launches from a distant village.
+- A rocket rises into the night sky.
+- A short smoke trail follows the rocket.
+- A subtle launch flash or distant sound may occur.
+
+Requirements:
+
+- Rare occurrence.
+- Background-only rendering.
+- No player collision.
+- No damage.
+- No gameplay state changes.
+- Correct parallax and world positioning.
+- Natural visual scale based on distance.
+- Avoid excessive screen distraction.
+
+These events should feel like occasional discoveries, not constant animations.
+
+## 8.2 Gameplay rockets
+
+Add rare gameplay rocket hazards.
+
+These are separate from the distant background launch system.
+
+Requirements:
+
+- Rockets must have actual gameplay collision geometry.
+- They must move according to deterministic gameplay updates.
+- Their movement must be synchronized with the game physics.
+- They must be visible and distinguishable from scenery.
+- They must have a fair warning sequence.
+- They must provide sufficient reaction time.
+- Their speed and frequency must scale with difficulty.
+- They must respect the current world and difficulty settings.
+- Their collision must be reliable across frame rates.
+
+### Warning sequence
+
+Before a gameplay rocket reaches the player:
+
+1. Spawn a visible warning indicator or launch cue.
+2. Allow the player to recognize the danger.
+3. Launch or move the rocket into the gameplay area.
+4. Check collision using the actual collision geometry.
+5. Resolve the outcome correctly.
+
+Avoid instant, invisible, or unavoidable rocket attacks.
+
+### Power interactions
+
+Review the existing superpower system and define explicit rocket interactions.
+
+Potential rules:
+
+- Golden Talisman may absorb an eligible impact.
+- Flying Carpet may avoid suitable ground-level rocket paths.
+- Wind Spirit may affect movement only if this is physically and mechanically appropriate.
+- Thunder Power may destroy eligible rockets.
+- Forest Blessing may provide protection only where its existing protection rules support it.
+- Phoenix Feather may prevent one fatal outcome according to its existing rescue rules.
+
+Do not automatically make every power affect every rocket.
+
+Define and test the interaction matrix.
+
+Prevent duplicate damage, multiple explosions, or repeated collision processing.
+
+---
+
+# 9. PHASE 5 — WORLD-SPECIFIC ENVIRONMENT DESIGN
+
+Preserve all four existing worlds and their identities.
+
+Do not change the existing unlock thresholds.
+
+## World 1 — Golden Dunes
+
+Add:
+
+- Desert trees and dry vegetation.
+- Distant desert settlements.
+- Small huts and abandoned houses.
+- Windmills.
+- Warm illuminated windows at night.
+- Desert foxes.
+- Snakes near rocks and dry vegetation.
+- Distant birds.
+- Sand movement and wind effects.
+- Suitable background rocket-launch locations.
+
+Maintain the golden desert atmosphere.
+
+## World 2 — Emerald Forest
+
+Add:
+
+- Dense trees.
+- Forest cabins and wooden houses.
+- Small forest villages.
+- Deer.
+- Rabbits.
+- Foxes.
+- Owls.
+- Butterflies.
+- Fireflies.
+- Snakes.
+- Wind-responsive leaves and branches.
+- Distant settlement lighting at night.
+- Suitable rocket events.
+
+Maintain the rich green forest atmosphere.
+
+## World 3 — Frozen Peaks
+
+Add:
+
+- Snow-covered trees.
+- Mountain cabins.
+- Distant settlements.
+- Snowy windmills where appropriate.
+- Wolves and mountain birds.
+- Snowstorms.
+- Frost effects.
+- Snow accumulation visuals where supported.
+- Warm cabin windows at night.
+- Suitable rocket events without breaking the frozen setting.
+
+Maintain the cold mountain atmosphere.
+
+## World 4 — Forgotten Kingdom
+
+Add:
+
+- Ancient houses.
+- Ruined settlements.
+- Towers.
+- Broken walls.
+- Ancient windmills.
+- Ruined bridges.
+- Mysterious environmental lights.
+- Fantasy wildlife.
+- Atmospheric nighttime lighting.
+- Appropriate background and gameplay rocket events.
+
+Maintain the mysterious ancient fantasy identity.
+
+---
+
+# 10. PHASE 6 — DAY/NIGHT AND WEATHER INTEGRATION
+
+Integrate the new environmental features with existing day/night and weather systems.
+
+Do not create a separate, conflicting time system.
+
+### Daytime
+
+- Natural environmental brightness.
+- Visible distant structures.
+- Appropriate wildlife.
+- Subtle environmental movement.
+
+### Sunset
+
+- Gradual sky and lighting transition.
+- Warm environmental lighting.
+- Gradual activation of selected house windows.
+- Natural wildlife changes.
+
+### Nighttime
+
+- Darker environment without making gameplay unreadable.
+- Warm illuminated windows in distant houses.
+- Owls and other suitable nocturnal wildlife.
+- Fireflies in suitable worlds.
+- Subtle atmospheric lighting.
+- Visible player and gameplay obstacles.
+
+### Weather integration
+
+**Wind:**
+- Windmills rotate faster.
+- Trees and vegetation respond.
+- Dust, leaves, or snow move appropriately.
+
+**Rain:**
+- Suitable rain particles.
+- Appropriate lighting and ambience.
+- Reduced environmental brightness where justified.
+
+**Fog:**
+- Distance-based visibility reduction.
+- Distant structures become less visible.
+- Gameplay hazards remain readable.
+
+**Storm:**
+- Stronger environmental motion.
+- Lightning and thunder using the existing weather/audio architecture.
+- Appropriate visual atmosphere.
+
+Weather must never make critical gameplay hazards unfairly invisible.
+
+---
+
+# 11. PHASE 7 — ART DIRECTION AND VISUAL QUALITY
+
+Preserve the game's existing hand-painted 2D art direction.
+
+All new objects must match:
+
+- Existing color palette.
+- Existing environmental textures.
+- Existing lighting style.
+- Existing object proportions.
+- Existing world identity.
+- Existing camera perspective.
+- Existing parallax depth.
+
+Do not introduce:
+
+- Generic flat vector icons.
+- Inconsistent 3D assets.
+- Random stock-style illustrations.
+- Unrelated cartoon sprites.
+- Excessive glowing effects.
+- Repetitive asset placement.
+- Generic AI-generated visual clutter.
+
+Use original, cohesive assets.
+
+Where new artwork is required:
+
+1. Inspect existing assets.
+2. Identify missing visual categories.
+3. Create or integrate matching assets.
+4. Optimize textures for Android.
+5. Maintain appropriate texture dimensions.
+6. Avoid unnecessary duplicate assets.
+
+If the project has no suitable asset-generation mechanism, use available project assets and report the exact missing assets rather than silently substituting unrelated artwork.
+
+---
+
+# 12. PHASE 8 — OBJECT MANAGEMENT AND PERFORMANCE
+
+The environment may contain many objects.
+
+The implementation must remain efficient on low-end Android devices.
+
+Requirements:
+
+- Use object pooling for frequently spawned wildlife, particles, rockets, and other reusable objects.
+- Reuse existing rendering and asset-management systems.
+- Avoid creating objects every frame.
+- Avoid unnecessary Kotlin allocations inside update and render loops.
+- Avoid repeated texture loading.
+- Avoid repeated shader compilation.
+- Avoid blocking file or network operations during gameplay.
+- Use deterministic update logic where gameplay correctness depends on timing.
+- Keep rendering and physics responsibilities separate.
+- Cull objects outside the visible camera region.
+- Use appropriate update frequency for distant decorative objects.
+- Keep particle counts bounded.
+- Avoid excessive alpha blending and overdraw.
+- Reuse textures and sprite atlases where appropriate.
+- Maintain stable memory usage.
+
+Distant scenery does not require the same update frequency as gameplay hazards.
+
+Do not sacrifice gameplay collision accuracy for rendering optimizations.
+
+---
+
+# 13. PHASE 9 — ADAPTIVE GRAPHICS QUALITY
+
+Preserve the existing graphics settings:
+
+- AUTO
+- LOW
+- MEDIUM
+- HIGH
+
+Integrate new environmental features with the existing quality system.
+
+Suggested behaviour:
+
+**LOW**
+- Reduced decorative wildlife.
+- Fewer particles.
+- Simplified distant lighting.
+- Reduced background event frequency.
+- Simplified environmental animation.
+
+**MEDIUM**
+- Normal environmental detail.
+- Moderate wildlife and particles.
+- Standard lighting and weather effects.
+
+**HIGH**
+- Full environmental detail.
+- Richer lighting and atmospheric effects.
+- More decorative wildlife.
+- Higher-quality particles and animations.
+
+**AUTO**
+- Use the existing adaptive quality mechanism.
+- Respond to actual device performance where supported.
+- Avoid constant quality switching.
+- Avoid unstable frame pacing.
+
+Gameplay-critical hazards and collision detection must remain identical across all quality levels.
+
+Do not disable important gameplay information on LOW quality.
+
+---
+
+# 14. PHASE 10 — PRESERVE VERSION 2 FEATURES
+
+All previously implemented Version 2 features must continue working.
+
+## Superpowers
+
+1. Golden Talisman.
+2. Flying Carpet.
+3. Wind Spirit.
+4. Forest Blessing.
+5. Thunder Power.
+6. Phoenix Feather.
+
+Preserve their established behaviour.
+
+- Automatic activation on pickup.
+- Duplicate pickups refresh duration where applicable.
+- Compatible powers can coexist.
+- No unlimited stacking.
+- Correct duration handling.
+- Correct interaction with collision and physics.
+- Proper visual feedback.
+
+## Random world transitions
+
+Preserve:
+
+- Four existing worlds.
+- Existing unlock distances.
+- Permanent unlock persistence.
+- Random selection among unlocked worlds.
+- No immediate repeat when alternatives exist.
+- Safe transition points.
+- No transitions during jumps, falling, landing, slides, collisions, or recovery.
+- No distance or speed reset.
+- No character progress reset.
+
+New scenery must follow the currently active world.
+
+Do not allow environmental objects from one world to leak into another.
+
+## Progressive difficulty
+
+Preserve continuous speed and difficulty progression.
+
+- Speed increases according to existing distance-based rules.
+- Respect the configured maximum speed.
+- Obstacle variety and frequency increase fairly.
+- Rocket hazards integrate with the existing difficulty system.
+- Wind Spirit respects the authoritative global speed cap.
+- World transitions do not reset difficulty.
+
+---
+
+# 15. PHASE 11 — SAVE COMPATIBILITY
+
+Do not break existing player saves.
+
+Before changing persisted data:
+
+1. Inspect the current save schema.
+2. Identify which new data genuinely needs persistence.
+3. Avoid saving temporary environmental objects.
+4. Add a migration only if necessary.
+5. Preserve existing world unlocks and progress.
+6. Ensure corrupted or missing optional data cannot prevent startup.
+
+Do not persist:
+
+- Temporary background rocket positions.
+- Decorative wildlife positions.
+- Random house-light states unless required by an existing deterministic world-time system.
+- Temporary particle states.
+- Other transient gameplay objects.
+
+New environmental behaviour should normally be generated at runtime.
+
+---
+
+# 16. PHASE 12 — TESTING AND REGRESSION
+
+Do not claim completion based only on successful compilation.
+
+Create or update automated tests using the project's existing testing framework.
+
+## Chasm tests
+
+- Player loses ground support at a real gap.
+- Ground collision does not continue across the gap.
+- Player enters the falling state.
+- Gravity affects the player correctly.
+- Player cannot teleport to the other side.
+- Death boundary triggers Game Over.
+- Valid landing on the far side works.
+- Jumping across a suitable gap works.
+- Impossible gaps are handled fairly.
+- Phoenix Feather rescues exactly once.
+- Flying Carpet crosses eligible gaps.
+- Carpet expiration restores normal falling behaviour.
+
+## Rocket tests
+
+- Background rockets never collide with the player.
+- Background rocket launches do not modify gameplay state.
+- Gameplay rockets have valid collision bounds.
+- Warning sequences occur before impact.
+- Rocket collision is detected correctly.
+- Rockets do not damage the player more than once per event.
+- Thunder Power interacts correctly with eligible rockets.
+- Other powers follow their defined interaction rules.
+- Rocket spawning respects difficulty and world settings.
+
+## Environment tests
+
+- Decorative houses never create unintended collisions.
+- Windmills remain decorative.
+- Wildlife does not accidentally trigger gameplay damage.
+- Only explicitly interactive hazards affect the player.
+- Environment objects follow the correct world.
+- Day/night transitions update house lighting.
+- Wildlife selection respects biome and time.
+- Weather effects do not disable hazard visibility.
+
+## Regression tests
+
+Verify that the following continue working:
+
+- Character movement.
+- Jumping.
+- Falling.
+- Landing.
+- Sliding.
+- Existing obstacles.
+- Eagle companion.
+- Existing audio.
+- Existing weather.
+- Existing day/night.
+- All six superpowers.
+- Random world transitions.
+- World unlocks.
+- Continuous difficulty.
+- Pause and resume.
+- Game Over.
+- Restart.
+- Save persistence.
+- Settings.
+- Adaptive graphics.
+
+Test different update rates and device performance conditions where possible.
+
+---
+
+# 17. PHASE 13 — APK AND ASSET OPTIMIZATION
+
+The previous release APK was reported to be approximately 79 MB.
+
+Continue the previously approved quality-first optimization strategy.
+
+Do not blindly reduce artwork quality.
+
+Audit:
+
+- Duplicate images.
+- Unused textures.
+- Oversized image assets.
+- Uncompressed audio.
+- Duplicate audio files.
+- Unused resources.
+- Redundant dependencies.
+- Packaging configuration.
+- Texture dimensions.
+- Asset compression.
+
+Optimize where technically safe:
+
+- WebP or other appropriate image compression.
+- Audio compression while preserving acceptable sound quality.
+- Texture atlas reuse.
+- Resource shrinking where compatible.
+- Release build optimization.
+- Appropriate Android App Bundle support if compatible with the existing distribution workflow.
+
+Report:
+
+- Previous APK size.
+- New APK size.
+- Actual size reduction.
+- Important asset changes.
+- Any visual/audio quality trade-offs.
+
+Do not claim an optimization that has not been measured.
+
+---
+
+# 18. IMPLEMENTATION ORDER
+
+Follow this order to reduce regression risk.
+
+### Phase A — Audit and baseline
+- Inspect architecture.
+- Identify the chasm root cause.
+- Run existing tests.
+- Record current build status.
+- Record current APK size if available.
+
+### Phase B — Physics correction
+- Fix terrain collision.
+- Fix grounded-state logic.
+- Implement real chasm falling.
+- Correct death-boundary behaviour.
+- Integrate Phoenix Feather and Flying Carpet.
+- Add physics regression tests.
+
+### Phase C — Environment framework
+- Implement or extend the environment object manager.
+- Separate gameplay objects from scenery.
+- Add object pooling and culling.
+- Add world-specific spawn rules.
+
+### Phase D — Living environments
+- Houses and settlements.
+- Nighttime illuminated windows.
+- Windmills.
+- Environmental structures.
+- Wildlife and natural movement.
+
+### Phase E — Rocket systems
+- Background rocket events.
+- Gameplay rocket hazards.
+- Warning and collision systems.
+- Superpower interaction rules.
+
+### Phase F — Environment integration
+- Day/night.
+- Weather.
+- Lighting.
+- Parallax.
+- World-specific visuals.
+
+### Phase G — Performance and compatibility
+- Adaptive quality.
+- Memory and allocation review.
+- Asset optimization.
+- Android API 21+ verification.
+
+### Phase H — Final verification
+- Automated tests.
+- Regression tests.
+- Release build.
+- APK size comparison.
+- Device/emulator visual checks where available.
+
+Do not skip earlier phases simply to add more visual effects.
+
+---
+
+# 19. DEFINITION OF DONE
+
+Version 2.1 is complete only when all of the following are true:
+
+1. The chasm teleportation bug is fixed at the actual physics level.
+2. Falling into a gap produces a real falling sequence.
+3. The death boundary triggers Game Over correctly.
+4. Phoenix Feather can rescue the player once.
+5. Flying Carpet can cross suitable gaps.
+6. Houses, villages, and environmental structures appear naturally.
+7. Some distant house windows illuminate at night.
+8. Windmills rotate and respond to wind.
+9. Wildlife appears according to world, weather, and time.
+10. Nighttime wildlife behaves appropriately.
+11. Background rockets launch as rare decorative events.
+12. Gameplay rockets function as real, avoidable hazards.
+13. Rocket collision and power interactions are correct.
+14. Decorative objects never cause unintended gameplay collisions.
+15. Each world has its own coherent environment.
+16. Day/night and weather affect the new environment systems.
+17. Existing Version 2 features continue working.
+18. Existing saves remain compatible.
+19. Offline operation remains intact.
+20. Android API 21+ compatibility is preserved.
+21. Adaptive graphics quality remains functional.
+22. Performance remains stable.
+23. Automated tests pass.
+24. A release build succeeds.
+25. APK optimization results are measured and reported.
+
+If a requirement cannot be completed, explain exactly why. Do not mark it complete.
+
+---
+
+# 20. FINAL REPORT
+
+When finished, provide a professional implementation report with:
+
+## A. Architecture audit
+- Existing architecture discovered.
+- Chasm root cause.
+- Relevant systems modified.
+
+## B. Physics fixes
+- Exact cause of the teleportation bug.
+- How terrain collision was corrected.
+- Falling and death-boundary implementation.
+- Phoenix Feather integration.
+- Flying Carpet integration.
+
+## C. Living environment
+- New scenery objects.
+- House and village implementation.
+- Nighttime lighting.
+- Windmills.
+- Wildlife and biome rules.
+
+## D. Rocket systems
+- Background rocket implementation.
+- Gameplay rocket implementation.
+- Collision and warning system.
+- Superpower interactions.
+
+## E. Version 2 regression report
+- Features preserved.
+- Tests performed.
+- Any regressions discovered and resolved.
+
+## F. Performance and optimization
+- Memory considerations.
+- Object pooling.
+- Rendering optimizations.
+- APK size before and after.
+
+## G. Files changed
+List important files created, modified, and removed, with a short explanation.
+
+## H. Testing results
+For each test, report:
+- Test name.
+- Result.
+- Evidence or output.
+- Any remaining limitation.
+
+## I. Remaining work
+Clearly list anything incomplete, unverified, or requiring real-device testing.
+
+## J. Release information
+- Build variant.
+- Build result.
+- APK location.
+- APK size.
+- Compatibility information.
+
+---
+
+# FINAL INSTRUCTION
+
+Build Version 2.1 as a careful upgrade to the existing TEPANTORER MATH game.
+
+**Fix real gameplay problems before adding visual complexity.**
+
+The most important issue is the chasm bug. The character must genuinely fall into the gap rather than magically appearing on the other side.
+
+After that, make the four worlds feel alive through believable houses, warm nighttime lights, rotating windmills, wildlife, atmospheric movement, and occasional rocket events.
+
+Maintain the game's relaxing adventure identity. Do not turn it into an excessively chaotic obstacle game.
+
+Preserve the existing architecture and all working Version 2 functionality.
+
+Inspect first. Plan carefully. Implement incrementally. Test thoroughly. Report honestly.
+
+Do not stop after writing a plan. Proceed with implementation after the audit, unless you discover a major architectural risk that requires explicit approval.

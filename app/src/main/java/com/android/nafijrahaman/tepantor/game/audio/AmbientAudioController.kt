@@ -222,38 +222,7 @@ class AmbientAudioController(private val context: Context) {
         }
 
         private fun convertToPcm16Le(src: ByteArray, srcLen: Int, dst: ByteArray): Int {
-            var outIdx = 0
-            when {
-                info.effectiveFormat == 1 && info.bitsPerSample == 24 -> {
-                    // 24-bit signed little-endian PCM: bytes [lsb, mid, msb] -> top 16 bits [mid, msb]
-                    var i = 0
-                    while (i + 2 < srcLen) {
-                        dst[outIdx++] = src[i + 1]
-                        dst[outIdx++] = src[i + 2]
-                        i += 3
-                    }
-                }
-                info.effectiveFormat == 1 && info.bitsPerSample == 16 -> {
-                    System.arraycopy(src, 0, dst, 0, srcLen)
-                    outIdx = srcLen
-                }
-                info.effectiveFormat == 3 && info.bitsPerSample == 32 -> {
-                    // 32-bit IEEE float little-endian -> signed 16-bit little-endian PCM
-                    var i = 0
-                    while (i + 3 < srcLen) {
-                        val bits = (src[i].toInt() and 0xFF) or
-                            ((src[i + 1].toInt() and 0xFF) shl 8) or
-                            ((src[i + 2].toInt() and 0xFF) shl 16) or
-                            ((src[i + 3].toInt() and 0xFF) shl 24)
-                        val f = Float.fromBits(bits).coerceIn(-1f, 1f)
-                        val s = (f * 32767f).toInt().coerceIn(-32768, 32767)
-                        dst[outIdx++] = (s and 0xFF).toByte()
-                        dst[outIdx++] = ((s ushr 8) and 0xFF).toByte()
-                        i += 4
-                    }
-                }
-            }
-            return outIdx
+            return decodeWavToPcm16Le(info, src, srcLen, dst)
         }
 
         private fun applyTrackVolume(at: AudioTrack, vol: Float) {
@@ -263,6 +232,286 @@ class AmbientAudioController(private val context: Context) {
                 @Suppress("DEPRECATION")
                 at.setStereoVolume(vol, vol)
             }
+        }
+    }
+
+    /**
+     * Lightweight streaming one-shot WAV player using AudioTrack + AssetManager.open().
+     * Supports DEFLATE-compressed APK WAV assets and 16/24-bit PCM or 32-bit float WAVs
+     * without requiring an uncompressed FileDescriptor.
+     */
+    private class StreamingOneShotWavPlayer(
+        private val context: Context,
+        private val assetPath: String,
+        private val info: WavInfo
+    ) {
+        private val lock = Any()
+        private var worker: Thread? = null
+
+        @Volatile
+        private var activeTrack: AudioTrack? = null
+
+        @Volatile
+        private var playing: Boolean = false
+
+        @Volatile
+        private var stopRequested: Boolean = false
+
+        @Volatile
+        private var released: Boolean = false
+
+        val isPlaying: Boolean
+            get() = playing
+
+        fun play(volume: Float): Boolean {
+            synchronized(lock) {
+                if (released || playing || !info.isStreamDecodable) return false
+                playing = true
+                stopRequested = false
+                val t = Thread({ streamOnce(volume.coerceIn(0f, 1f)) }, "TepantorOneShot-${assetPath.substringAfterLast('/')}")
+                t.isDaemon = true
+                worker = t
+                t.start()
+                return true
+            }
+        }
+
+        fun stop() {
+            val t: Thread?
+            synchronized(lock) {
+                stopRequested = true
+                t = worker
+                runCatching {
+                    activeTrack?.pause()
+                    activeTrack?.flush()
+                }
+            }
+            t?.interrupt()
+        }
+
+        fun release() {
+            released = true
+            stop()
+        }
+
+        private fun streamOnce(vol: Float) {
+            var track: AudioTrack? = null
+            try {
+                val channelMask = if (info.channels == 1) {
+                    AudioFormat.CHANNEL_OUT_MONO
+                } else {
+                    AudioFormat.CHANNEL_OUT_STEREO
+                }
+                val minBuf = AudioTrack.getMinBufferSize(
+                    info.sampleRate,
+                    channelMask,
+                    AudioFormat.ENCODING_PCM_16BIT
+                )
+                if (minBuf <= 0) return
+                val bufSize = (minBuf * 2).coerceAtLeast(16384)
+                val attrs = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_GAME)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+                val format = AudioFormat.Builder()
+                    .setSampleRate(info.sampleRate)
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setChannelMask(channelMask)
+                    .build()
+                track = AudioTrack(
+                    attrs,
+                    format,
+                    bufSize,
+                    AudioTrack.MODE_STREAM,
+                    AndroidAudioManager.AUDIO_SESSION_ID_GENERATE
+                )
+                activeTrack = track
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    track.setVolume(vol)
+                } else {
+                    @Suppress("DEPRECATION")
+                    track.setStereoVolume(vol, vol)
+                }
+                track.play()
+
+                val bytesPerSample = info.bitsPerSample / 8
+                val frameBytes = bytesPerSample * info.channels
+                val framesPerChunk = 1024
+                val rawBuf = ByteArray(frameBytes * framesPerChunk)
+                val pcm16Buf = ByteArray(2 * info.channels * framesPerChunk)
+
+                BufferedInputStream(context.assets.open(assetPath), 16384).use { stream ->
+                    if (!skipFully(stream, info.dataOffset)) return
+                    var remaining = info.dataSize
+                    while (!released && !stopRequested && remaining > 0L) {
+                        val maxToRead = min(rawBuf.size.toLong(), remaining).toInt()
+                        val alignedToRead = (maxToRead / frameBytes) * frameBytes
+                        if (alignedToRead <= 0) break
+                        val read = readExactOrEof(stream, rawBuf, alignedToRead)
+                        val validBytes = (read / frameBytes) * frameBytes
+                        if (validBytes <= 0) break
+                        remaining -= validBytes
+
+                        val outBytes = decodeWavToPcm16Le(info, rawBuf, validBytes, pcm16Buf)
+                        if (outBytes > 0 && !stopRequested && !released) {
+                            val written = runCatching { track.write(pcm16Buf, 0, outBytes) }.getOrDefault(-1)
+                            if (written < 0) break
+                        }
+                    }
+                }
+            } catch (_: InterruptedException) {
+                // Interrupted by stop/release
+            } catch (e: Throwable) {
+                Log.w(TAG, "StreamingOneShotWavPlayer error for $assetPath", e)
+            } finally {
+                runCatching {
+                    track?.pause()
+                    track?.flush()
+                    track?.release()
+                }
+                synchronized(lock) {
+                    if (activeTrack === track) activeTrack = null
+                    playing = false
+                    worker = null
+                }
+            }
+        }
+    }
+
+    private class OneShotLayer(val assetPath: String) {
+        private val lock = Any()
+        private var player: MediaPlayer? = null
+        private var wavPlayer: StreamingOneShotWavPlayer? = null
+        var available: Boolean = false
+            private set
+
+        val isPlaying: Boolean
+            get() = synchronized(lock) {
+                wavPlayer?.isPlaying == true || runCatching { player?.isPlaying == true }.getOrDefault(false)
+            }
+
+        fun prepare(context: Context): Boolean = synchronized(lock) {
+            val wavInfo = if (assetPath.endsWith(".wav", ignoreCase = true)) {
+                inspectWavAsset(context, assetPath)
+            } else {
+                null
+            }
+            if (assetPath.endsWith(".wav", ignoreCase = true) && wavInfo == null) {
+                available = false
+                return@synchronized false
+            }
+
+            if (wavInfo == null || wavInfo.isMediaPlayerSafePcm16) {
+                var createdMp: MediaPlayer? = null
+                val mpOk = runCatching {
+                    context.assets.openFd(assetPath).use { afd ->
+                        val mp = MediaPlayer()
+                        createdMp = mp
+                        mp.setOnErrorListener { failed, what, extra ->
+                            Log.w(TAG, "One-shot MediaPlayer error on $assetPath ($what, $extra)")
+                            synchronized(lock) {
+                                runCatching {
+                                    failed.reset()
+                                    failed.release()
+                                }
+                                if (player === failed) {
+                                    player = null
+                                    available = wavPlayer != null
+                                }
+                            }
+                            true
+                        }
+                        val attrs = AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_GAME)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                        mp.setAudioAttributes(attrs)
+                        mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                        mp.isLooping = false
+                        mp.setVolume(0f, 0f)
+                        mp.prepare()
+                        player = mp
+                        true
+                    }
+                }.getOrElse {
+                    runCatching {
+                        createdMp?.reset()
+                        createdMp?.release()
+                    }
+                    false
+                }
+                if (mpOk) {
+                    available = true
+                    return@synchronized true
+                }
+            }
+
+            if (wavInfo != null && wavInfo.isStreamDecodable) {
+                wavPlayer = StreamingOneShotWavPlayer(context, assetPath, wavInfo)
+                available = true
+                Log.i(TAG, "Prepared StreamingOneShotWavPlayer for $assetPath (${wavInfo.bitsPerSample}-bit)")
+                return@synchronized true
+            }
+
+            // Optional .wav fallback if primary .ogg asset is replaced or absent
+            if (assetPath.endsWith(".ogg", ignoreCase = true)) {
+                val wavFallbackPath = assetPath.substringBeforeLast('.') + ".wav"
+                val fallbackInfo = inspectWavAsset(context, wavFallbackPath)
+                if (fallbackInfo != null && fallbackInfo.isStreamDecodable) {
+                    wavPlayer = StreamingOneShotWavPlayer(context, wavFallbackPath, fallbackInfo)
+                    available = true
+                    Log.i(TAG, "Prepared WAV fallback StreamingOneShotWavPlayer for $wavFallbackPath")
+                    return@synchronized true
+                }
+            }
+
+            available = false
+            Log.i(TAG, "Optional one-shot wildlife asset not bundled: $assetPath")
+            false
+        }
+
+        fun play(volume: Float): Boolean = synchronized(lock) {
+            if (!available) return@synchronized false
+            val gain = volume.coerceIn(0f, 1f)
+            if (gain <= 0.01f) return@synchronized false
+            val streamOneShot = wavPlayer
+            if (streamOneShot != null) {
+                return@synchronized streamOneShot.play(gain)
+            }
+            val mp = player ?: return@synchronized false
+            return@synchronized runCatching {
+                if (!mp.isPlaying) {
+                    mp.seekTo(0)
+                    mp.setVolume(gain, gain)
+                    mp.start()
+                    true
+                } else {
+                    false
+                }
+            }.getOrDefault(false)
+        }
+
+        fun stop() = synchronized(lock) {
+            wavPlayer?.stop()
+            runCatching {
+                player?.let {
+                    if (it.isPlaying) {
+                        it.pause()
+                        it.seekTo(0)
+                    }
+                }
+            }
+        }
+
+        fun release() = synchronized(lock) {
+            wavPlayer?.release()
+            wavPlayer = null
+            runCatching {
+                player?.reset()
+                player?.release()
+            }
+            player = null
+            available = false
         }
     }
 
@@ -286,22 +535,11 @@ class AmbientAudioController(private val context: Context) {
             // Route non-standard WAV formats (e.g. 24-bit WAVE_FORMAT_EXTENSIBLE) to StreamingWavLooper
             // so Android's MediaPlayerNative never sees an unsupported WAV container and never logs error (1, -2147483648).
             if (wavInfo != null && !wavInfo.isMediaPlayerSafePcm16) {
-                if (wavInfo.isStreamDecodable) {
-                    val looper = StreamingWavLooper(context, assetPath, wavInfo)
-                    available = looper.prepare()
-                    if (available) {
-                        wavLooper = looper
-                        Log.i(TAG, "Prepared StreamingWavLooper for ${wavInfo.bitsPerSample}-bit WAV: $assetPath")
-                        return@synchronized true
-                    }
-                }
-                available = false
-                Log.w(TAG, "Unsupported WAV format for $assetPath (tag=${wavInfo.formatTag}, bits=${wavInfo.bitsPerSample})")
-                return@synchronized false
+                return@synchronized prepareStreamingFallbackLocked(context, assetPath, wavInfo)
             }
 
             var createdMp: MediaPlayer? = null
-            available = runCatching {
+            val mpPrepared = runCatching {
                 context.assets.openFd(assetPath).use { afd ->
                     val mp = MediaPlayer()
                     createdMp = mp
@@ -338,10 +576,44 @@ class AmbientAudioController(private val context: Context) {
                 }
                 false
             }
-            if (!available) {
-                Log.i(TAG, "Ambient asset not bundled or unavailable: $assetPath")
+            if (mpPrepared) {
+                available = true
+                return@synchronized true
             }
-            available
+
+            // If WAV is DEFLATE-compressed inside the APK (openFd throws FileNotFoundException),
+            // seamlessly stream PCM16 from AssetManager.open() with zero quality loss.
+            if (wavInfo != null && wavInfo.isStreamDecodable) {
+                return@synchronized prepareStreamingFallbackLocked(context, assetPath, wavInfo)
+            }
+
+            // Optional .wav fallback if primary .ogg loop is absent
+            if (assetPath.endsWith(".ogg", ignoreCase = true)) {
+                val wavFallbackPath = assetPath.substringBeforeLast('.') + ".wav"
+                val fallbackInfo = inspectWavAsset(context, wavFallbackPath)
+                if (fallbackInfo != null && fallbackInfo.isStreamDecodable) {
+                    return@synchronized prepareStreamingFallbackLocked(context, wavFallbackPath, fallbackInfo)
+                }
+            }
+
+            available = false
+            Log.i(TAG, "Ambient asset not bundled or unavailable: $assetPath")
+            false
+        }
+
+        private fun prepareStreamingFallbackLocked(context: Context, resolvedPath: String, wavInfo: WavInfo): Boolean {
+            if (wavInfo.isStreamDecodable) {
+                val looper = StreamingWavLooper(context, resolvedPath, wavInfo)
+                available = looper.prepare()
+                if (available) {
+                    wavLooper = looper
+                    Log.i(TAG, "Prepared StreamingWavLooper for ${wavInfo.bitsPerSample}-bit WAV: $resolvedPath")
+                    return true
+                }
+            }
+            available = false
+            Log.w(TAG, "Unsupported WAV format for $resolvedPath (tag=${wavInfo.formatTag}, bits=${wavInfo.bitsPerSample})")
+            return false
         }
 
         fun updateFade(dt: Float, allowPlayback: Boolean) {
@@ -399,18 +671,17 @@ class AmbientAudioController(private val context: Context) {
     private val oneShotLock = Any()
 
     // Rare non-looping wolf layer strictly limited to MYSTERIOUS_FOREST / FOREST_NIGHT
-    private var wolfPlayer: MediaPlayer? = null
-    private var wolfAvailable: Boolean = false
+    private val wolfLayer = OneShotLayer(AudioAssetRegistry.WOLVES_OCCASIONAL)
     @Volatile
     private var wolvesAllowed: Boolean = false
     @Volatile
     private var wolfTargetVolume: Float = 0f
-    private var wolfCooldownSeconds: Float = 42f
+    private var wolfCooldownSeconds: Float = 26f
     private val rng = Random(7019)
 
-    // Optional asset-ready eagle call player (silently skipped if assets/audio/eagle-call.wav is absent)
-    private var eagleCallPlayer: MediaPlayer? = null
-    private var eagleCallAvailable: Boolean = false
+    // Optional asset-ready wildlife call layers (silently skipped if absent; never substituted)
+    private val eagleCallLayer = OneShotLayer(AudioAssetRegistry.EAGLE_CALL_OPTIONAL)
+    private val foxCallLayer = OneShotLayer(AudioAssetRegistry.FOX_CALL_OPTIONAL)
 
     @Volatile
     private var isPaused: Boolean = false
@@ -422,10 +693,9 @@ class AmbientAudioController(private val context: Context) {
         map[nightInsectsLayer.assetPath] = nightInsectsLayer.prepare(context)
         map[stormLayer.assetPath] = stormLayer.prepare(context)
         synchronized(oneShotLock) {
-            wolfAvailable = prepareOneShot(AudioAssetRegistry.WOLVES_OCCASIONAL) { wolfPlayer = it }
-            map[AudioAssetRegistry.WOLVES_OCCASIONAL] = wolfAvailable
-            eagleCallAvailable = prepareOneShot(AudioAssetRegistry.EAGLE_CALL_OPTIONAL) { eagleCallPlayer = it }
-            map[AudioAssetRegistry.EAGLE_CALL_OPTIONAL] = eagleCallAvailable
+            map[wolfLayer.assetPath] = wolfLayer.prepare(context)
+            map[eagleCallLayer.assetPath] = eagleCallLayer.prepare(context)
+            map[foxCallLayer.assetPath] = foxCallLayer.prepare(context)
         }
         return map
     }
@@ -443,7 +713,7 @@ class AmbientAudioController(private val context: Context) {
         wolvesAllowed = profile.wolvesAllowed
         wolfTargetVolume = (wild * 0.36f).coerceIn(0f, 1f)
         if (!wolvesAllowed) {
-            synchronized(oneShotLock) { stopOneShotIfPlaying(wolfPlayer) }
+            synchronized(oneShotLock) { wolfLayer.stop() }
         }
     }
 
@@ -451,19 +721,25 @@ class AmbientAudioController(private val context: Context) {
      * Plays the optional eagle call asset if bundled in `app/src/main/assets/audio/eagle-call.wav`.
      * Routed through Master x Wildlife gain. Silently no-ops if not bundled (never substitutes wolf/bird audio).
      */
-    fun playEagleCallIfAvailable(settings: AudioSettings) {
-        if (isPaused || !eagleCallAvailable || settings.muted) return
+    fun playEagleCallIfAvailable(settings: AudioSettings): Boolean {
+        if (isPaused || !eagleCallLayer.available || settings.muted) return false
         val gain = (settings.effectiveWildlifeGain() * 0.58f).coerceIn(0f, 1f)
-        if (gain <= 0.01f) return
+        if (gain <= 0.01f) return false
         synchronized(oneShotLock) {
-            val ep = eagleCallPlayer ?: return
-            runCatching {
-                if (!ep.isPlaying) {
-                    ep.seekTo(0)
-                    ep.setVolume(gain, gain)
-                    ep.start()
-                }
-            }
+            return eagleCallLayer.play(gain)
+        }
+    }
+
+    /**
+     * Plays the optional fox call asset if bundled in `app/src/main/assets/audio/fox-call.wav`.
+     * Returns true if bundled asset played, false if absent so AudioManager may play a subtle wildlife SFX cue.
+     */
+    fun playFoxCallIfAvailable(settings: AudioSettings): Boolean {
+        if (isPaused || !foxCallLayer.available || settings.muted) return false
+        val gain = (settings.effectiveWildlifeGain() * 0.54f).coerceIn(0f, 1f)
+        if (gain <= 0.01f) return false
+        synchronized(oneShotLock) {
+            return foxCallLayer.play(gain)
         }
     }
 
@@ -475,22 +751,18 @@ class AmbientAudioController(private val context: Context) {
         stormLayer.updateFade(dt, active)
 
         synchronized(oneShotLock) {
-            if (active && wolvesAllowed && wolfAvailable && wolfTargetVolume > 0.01f) {
-                val wp = wolfPlayer
-                if (wp != null && !wp.isPlaying) {
+            if (active && wolvesAllowed && wolfLayer.available && wolfTargetVolume > 0.01f) {
+                if (!wolfLayer.isPlaying) {
                     wolfCooldownSeconds -= dt
                     if (wolfCooldownSeconds <= 0f) {
-                        wolfCooldownSeconds = 48f + rng.nextFloat() * 44f
-                        runCatching {
-                            wp.seekTo(0)
-                            wp.setVolume(wolfTargetVolume, wolfTargetVolume)
-                            wp.start()
-                        }
+                        wolfCooldownSeconds = 42f + rng.nextFloat() * 38f
+                        wolfLayer.play(wolfTargetVolume)
                     }
                 }
             } else if (!active) {
-                stopOneShotIfPlaying(wolfPlayer)
-                stopOneShotIfPlaying(eagleCallPlayer)
+                wolfLayer.stop()
+                eagleCallLayer.stop()
+                foxCallLayer.stop()
             }
         }
     }
@@ -502,8 +774,9 @@ class AmbientAudioController(private val context: Context) {
         nightInsectsLayer.pause()
         stormLayer.pause()
         synchronized(oneShotLock) {
-            stopOneShotIfPlaying(wolfPlayer)
-            stopOneShotIfPlaying(eagleCallPlayer)
+            wolfLayer.stop()
+            eagleCallLayer.stop()
+            foxCallLayer.stop()
         }
     }
 
@@ -518,83 +791,47 @@ class AmbientAudioController(private val context: Context) {
         nightInsectsLayer.release()
         stormLayer.release()
         synchronized(oneShotLock) {
-            runCatching {
-                wolfPlayer?.reset()
-                wolfPlayer?.release()
-            }
-            wolfPlayer = null
-            wolfAvailable = false
-            runCatching {
-                eagleCallPlayer?.reset()
-                eagleCallPlayer?.release()
-            }
-            eagleCallPlayer = null
-            eagleCallAvailable = false
-        }
-    }
-
-    private fun prepareOneShot(assetPath: String, assign: (MediaPlayer?) -> Unit): Boolean {
-        if (assetPath.endsWith(".wav", ignoreCase = true)) {
-            val wavInfo = inspectWavAsset(context, assetPath)
-            if (wavInfo != null && !wavInfo.isMediaPlayerSafePcm16) {
-                Log.w(TAG, "Skipping MediaPlayer for non-PCM16 one-shot WAV: $assetPath")
-                return false
-            }
-        }
-        var createdMp: MediaPlayer? = null
-        val ok = runCatching {
-            context.assets.openFd(assetPath).use { afd ->
-                val mp = MediaPlayer()
-                createdMp = mp
-                mp.setOnErrorListener { failed, what, extra ->
-                    Log.w(TAG, "One-shot MediaPlayer error on $assetPath ($what, $extra)")
-                    synchronized(oneShotLock) {
-                        runCatching {
-                            failed.reset()
-                            failed.release()
-                        }
-                        assign(null)
-                    }
-                    true
-                }
-                val attrs = AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_GAME)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build()
-                mp.setAudioAttributes(attrs)
-                mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-                mp.isLooping = false
-                mp.setVolume(0f, 0f)
-                mp.prepare()
-                assign(mp)
-                true
-            }
-        }.getOrElse {
-            runCatching {
-                createdMp?.reset()
-                createdMp?.release()
-            }
-            false
-        }
-        if (!ok) {
-            Log.i(TAG, "Optional one-shot wildlife asset not bundled: $assetPath")
-        }
-        return ok
-    }
-
-    private fun stopOneShotIfPlaying(player: MediaPlayer?) {
-        runCatching {
-            player?.let {
-                if (it.isPlaying) {
-                    it.pause()
-                    it.seekTo(0)
-                }
-            }
+            wolfLayer.release()
+            eagleCallLayer.release()
+            foxCallLayer.release()
         }
     }
 
     companion object {
         private const val TAG = "AmbientAudioController"
+
+        internal fun decodeWavToPcm16Le(info: WavInfo, src: ByteArray, srcLen: Int, dst: ByteArray): Int {
+            var outIdx = 0
+            when {
+                info.effectiveFormat == 1 && info.bitsPerSample == 24 -> {
+                    var i = 0
+                    while (i + 2 < srcLen) {
+                        dst[outIdx++] = src[i + 1]
+                        dst[outIdx++] = src[i + 2]
+                        i += 3
+                    }
+                }
+                info.effectiveFormat == 1 && info.bitsPerSample == 16 -> {
+                    System.arraycopy(src, 0, dst, 0, srcLen)
+                    outIdx = srcLen
+                }
+                info.effectiveFormat == 3 && info.bitsPerSample == 32 -> {
+                    var i = 0
+                    while (i + 3 < srcLen) {
+                        val bits = (src[i].toInt() and 0xFF) or
+                            ((src[i + 1].toInt() and 0xFF) shl 8) or
+                            ((src[i + 2].toInt() and 0xFF) shl 16) or
+                            ((src[i + 3].toInt() and 0xFF) shl 24)
+                        val f = Float.fromBits(bits).coerceIn(-1f, 1f)
+                        val s = (f * 32767f).toInt().coerceIn(-32768, 32767)
+                        dst[outIdx++] = (s and 0xFF).toByte()
+                        dst[outIdx++] = ((s ushr 8) and 0xFF).toByte()
+                        i += 4
+                    }
+                }
+            }
+            return outIdx
+        }
 
         internal fun inspectWavAsset(context: Context, assetPath: String): WavInfo? {
             return runCatching {

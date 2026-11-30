@@ -1,9 +1,10 @@
 package com.android.nafijrahaman.tepantor.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,27 +15,28 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -44,16 +46,17 @@ import com.android.nafijrahaman.tepantor.data.models.AbilityType
 import com.android.nafijrahaman.tepantor.data.models.AppLanguage
 import com.android.nafijrahaman.tepantor.data.models.PlayerProgress
 import com.android.nafijrahaman.tepantor.data.models.WorldCatalog
+import com.android.nafijrahaman.tepantor.ui.components.FantasyHeaderBar
+import com.android.nafijrahaman.tepantor.ui.components.FantasyPanel
+import com.android.nafijrahaman.tepantor.ui.components.worldAccentColor
+import com.android.nafijrahaman.tepantor.ui.theme.AntiqueBronze
 import com.android.nafijrahaman.tepantor.ui.theme.BengaliFontFamily
 import com.android.nafijrahaman.tepantor.ui.theme.DuskObsidian
-import com.android.nafijrahaman.tepantor.ui.theme.DuskSurface
-import com.android.nafijrahaman.tepantor.ui.theme.DuskSurfaceVariant
-import com.android.nafijrahaman.tepantor.ui.theme.EnchantedTeal
+import com.android.nafijrahaman.tepantor.ui.theme.EmeraldCanopy
 import com.android.nafijrahaman.tepantor.ui.theme.GoldenHorizon
 import com.android.nafijrahaman.tepantor.ui.theme.HorizonMist
 import com.android.nafijrahaman.tepantor.ui.theme.HorizonSand
 import com.android.nafijrahaman.tepantor.ui.theme.JetBrainsMonoFont
-import com.android.nafijrahaman.tepantor.ui.theme.MutedOutline
 
 @Composable
 fun ProgressScreen(
@@ -72,36 +75,23 @@ fun ProgressScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(DuskObsidian.copy(alpha = 0.92f))
+            .background(
+                Brush.verticalGradient(
+                    0f to DuskObsidian.copy(alpha = 0.90f),
+                    1f to DuskObsidian.copy(alpha = 0.97f)
+                )
+            )
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 24.dp, vertical = 14.dp)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .size(48.dp)
-                    .testTag("progress_back_button")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(R.string.back_cd),
-                    tint = HorizonSand
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.progress_title),
-                style = if (isBn) {
-                    MaterialTheme.typography.headlineMedium.copy(fontFamily = BengaliFontFamily, letterSpacing = 0.sp)
-                } else {
-                    MaterialTheme.typography.headlineMedium
-                },
-                color = GoldenHorizon
-            )
-        }
+        FantasyHeaderBar(
+            title = stringResource(R.string.progress_title),
+            isBn = isBn,
+            backTestTag = "progress_back_button",
+            onBack = onBack
+        )
 
         // Clear separation: Best Single Run (unlocks worlds) vs Lifetime stats
         Row(
@@ -133,11 +123,11 @@ fun ProgressScreen(
                     AbilityType.ENERGY_BOOST -> Icons.Rounded.Bolt
                     AbilityType.MAGNET -> Icons.Rounded.TrackChanges
                 }
-                Surface(
+                FantasyPanel(
                     modifier = Modifier.weight(1f),
-                    color = DuskSurface,
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, if (unlocked) EnchantedTeal.copy(alpha = 0.65f) else MutedOutline)
+                    borderColor = if (unlocked) EmeraldCanopy.copy(alpha = 0.68f) else AntiqueBronze.copy(alpha = 0.45f),
+                    cornerRadius = 16.dp,
+                    showCornerAccents = false
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
@@ -148,11 +138,11 @@ fun ProgressScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(icon, contentDescription = ability.localizedTitle(language), tint = if (unlocked) EnchantedTeal else HorizonMist, modifier = Modifier.size(22.dp))
+                            Icon(icon, contentDescription = ability.localizedTitle(language), tint = if (unlocked) EmeraldCanopy else HorizonMist, modifier = Modifier.size(22.dp))
                             Icon(
                                 imageVector = if (unlocked) Icons.Rounded.CheckCircle else Icons.Rounded.Lock,
                                 contentDescription = null,
-                                tint = if (unlocked) EnchantedTeal else HorizonMist.copy(alpha = 0.6f),
+                                tint = if (unlocked) EmeraldCanopy else HorizonMist.copy(alpha = 0.6f),
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -171,7 +161,7 @@ fun ProgressScreen(
             }
         }
 
-        // World records
+        // World records with mini hand-painted vista banners
         Text(
             text = stringResource(R.string.progress_worlds_title),
             style = sectionStyle,
@@ -183,41 +173,70 @@ fun ProgressScreen(
         ) {
             WorldCatalog.worlds.forEach { world ->
                 val unlocked = progress.isWorldUnlocked(world.id)
-                Surface(
+                val accent = worldAccentColor(world.id)
+                FantasyPanel(
                     modifier = Modifier.weight(1f),
-                    color = DuskSurfaceVariant,
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, if (unlocked) MutedOutline else MutedOutline.copy(alpha = 0.35f))
+                    borderColor = if (unlocked) accent.copy(alpha = 0.55f) else AntiqueBronze.copy(alpha = 0.30f),
+                    cornerRadius = 14.dp,
+                    showCornerAccents = false
                 ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = world.displayName(language),
-                            style = if (isBn) MaterialTheme.typography.titleMedium.copy(fontFamily = BengaliFontFamily) else MaterialTheme.typography.titleMedium,
-                            color = HorizonSand
-                        )
-                        if (unlocked) {
-                            Text(
-                                text = stringResource(R.string.progress_high_score, progress.highScore(world.id)),
-                                fontFamily = if (isBn) BengaliFontFamily else JetBrainsMonoFont,
-                                fontSize = 11.sp,
-                                color = GoldenHorizon
+                    Column {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp)
+                                .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))
+                        ) {
+                            Image(
+                                painter = painterResource(id = world.artworkResId),
+                                contentDescription = world.displayName(language),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .alpha(if (unlocked) 0.92f else 0.42f)
                             )
-                            Text(
-                                text = stringResource(R.string.progress_world_best_run, progress.bestDistance(world.id)),
-                                fontFamily = if (isBn) BengaliFontFamily else JetBrainsMonoFont,
-                                fontSize = 11.sp,
-                                color = EnchantedTeal
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            0f to Color.Transparent,
+                                            1f to DuskObsidian.copy(alpha = 0.85f)
+                                        )
+                                    )
                             )
-                        } else {
+                        }
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
                             Text(
-                                text = world.unlockRequirement.localizedSummary(language),
-                                fontFamily = if (isBn) BengaliFontFamily else JetBrainsMonoFont,
-                                fontSize = 10.sp,
-                                color = HorizonMist
+                                text = world.displayName(language),
+                                style = if (isBn) MaterialTheme.typography.titleMedium.copy(fontFamily = BengaliFontFamily, fontSize = 13.sp) else MaterialTheme.typography.titleMedium.copy(fontSize = 13.sp),
+                                color = HorizonSand,
+                                maxLines = 1
                             )
+                            if (unlocked) {
+                                Text(
+                                    text = stringResource(R.string.progress_high_score, progress.highScore(world.id)),
+                                    fontFamily = if (isBn) BengaliFontFamily else JetBrainsMonoFont,
+                                    fontSize = 11.sp,
+                                    color = GoldenHorizon
+                                )
+                                Text(
+                                    text = stringResource(R.string.progress_world_best_run, progress.bestDistance(world.id)),
+                                    fontFamily = if (isBn) BengaliFontFamily else JetBrainsMonoFont,
+                                    fontSize = 11.sp,
+                                    color = accent
+                                )
+                            } else {
+                                Text(
+                                    text = world.unlockRequirement.localizedSummary(language),
+                                    fontFamily = if (isBn) BengaliFontFamily else JetBrainsMonoFont,
+                                    fontSize = 10.sp,
+                                    color = HorizonMist
+                                )
+                            }
                         }
                     }
                 }
@@ -234,14 +253,16 @@ private fun ProgressMetricCard(
     modifier: Modifier = Modifier,
     highlight: Boolean = false
 ) {
-    Surface(
+    FantasyPanel(
         modifier = modifier,
-        color = DuskSurface,
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, if (highlight) GoldenHorizon.copy(alpha = 0.65f) else MutedOutline.copy(alpha = 0.7f))
+        borderColor = if (highlight) GoldenHorizon.copy(alpha = 0.72f) else AntiqueBronze.copy(alpha = 0.48f),
+        cornerRadius = 14.dp,
+        showCornerAccents = false
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(

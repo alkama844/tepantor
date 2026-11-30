@@ -4,6 +4,7 @@ import com.android.nafijrahaman.tepantor.data.models.GameMode
 import com.android.nafijrahaman.tepantor.data.models.TimeOfDayPhase
 import com.android.nafijrahaman.tepantor.data.models.WeatherType
 import com.android.nafijrahaman.tepantor.data.models.WorldId
+import com.android.nafijrahaman.tepantor.game.powers.ActivePowerHud
 
 enum class PlayerAnimState {
     IDLE,
@@ -45,7 +46,22 @@ enum class AudioCue {
     OWL_CALL,
     BIRD_FLUTTER,
     EAGLE_CALL,
-    THUNDER_DISTANT
+    THUNDER_DISTANT,
+    // Version 2 magical power, transition, slide, and fox wildlife cues
+    POWER_COLLECT,
+    TALISMAN_SHIELD,
+    CARPET_FLY,
+    WIND_SPIRIT,
+    FOREST_BLESSING,
+    THUNDER_WAVE,
+    PHOENIX_REVIVE,
+    WORLD_TRANSITION,
+    SLIDE,
+    FOX_CALL,
+    // Version 2.1 mystical firework rocket cues
+    ROCKET_WARNING,
+    ROCKET_LAUNCH,
+    ROCKET_EXPLODE
 }
 
 data class HudSnapshot(
@@ -62,6 +78,11 @@ data class HudSnapshot(
     val trickBannerAlpha: Float = 0f,
     val unlockedWorldBannerId: WorldId? = null,
     val unlockedWorldBannerAlpha: Float = 0f,
+    val worldTransitionBannerId: WorldId? = null,
+    val worldTransitionBannerAlpha: Float = 0f,
+    val activePowers: List<ActivePowerHud> = emptyList(),
+    val worldsVisitedCount: Int = 1,
+    val powersCollectedCount: Int = 0,
     val fragmentsCollected: Int = 0,
     val artifactsCollected: Int = 0,
     val flipsLanded: Int = 0,
@@ -81,7 +102,10 @@ data class HudSnapshot(
     val fps: Int = 60,
     val elapsedPlaySeconds: Float = 0f,
     val hasJumpedOnce: Boolean = false,
-    val inputLatencyMs: Float = 0f
+    val inputLatencyMs: Float = 0f,
+    val rocketWarningActive: Boolean = false,
+    val rocketWarningNormalizedY: Float = 0.5f,
+    val rocketWarningUrgency: Float = 0f
 )
 
 data class RunResult(
@@ -95,5 +119,7 @@ data class RunResult(
     val flipsLanded: Int,
     val bestCombo: Int,
     val missionCompleted: Boolean,
-    val crashReason: String
+    val crashReason: String,
+    val worldsVisited: List<WorldId> = listOf(worldId),
+    val powersCollected: Int = 0
 )

@@ -6,11 +6,8 @@ import kotlin.math.abs
 
 /**
  * Strictly lock-free Single-Producer Single-Consumer (SPSC) cross-thread touch input controller.
- *
- * UI thread writes lightweight touch events into a pre-allocated 128-slot ring buffer with
- * zero locks and zero heap allocations; the GL simulation thread drains all queued events at
- * the start of every frame so even sub-frame fast taps never drop and touch latency stays
- * under a single frame even during frame-rate dips.
+ * Supports sub-frame fast taps (jump), hold-in-air (flip/glide), swipe-right (Solar Surge boost),
+ * and swipe-down (low crouch/slide under low branches, vines, and ancient stone arches).
  */
 class InputController {
 
@@ -21,7 +18,8 @@ class InputController {
         UP,
         CANCEL,
         BOOST,
-        JUMP_TAP
+        JUMP_TAP,
+        SLIDE
     }
 
     private class QueuedTouchEvent {
@@ -46,7 +44,6 @@ class InputController {
     var lastInputLatencyMs: Float = 0f
         private set
 
-    // Owned exclusively by simulation thread after draining the ring buffer
     private var activeJumpPointerId: Int = -1
     private var activeTrickPointerId: Int = -1
     private var pointerDownX: Float = 0f
@@ -58,9 +55,9 @@ class InputController {
     private var frontflipHeldState: Boolean = false
     private var glideHeldState: Boolean = false
 
-    // Pending edge triggers (survive fast tap DOWN+UP within same frame)
     private var pendingJumpPress: Boolean = false
     private var pendingBoost: Boolean = false
+    private var pendingSlide: Boolean = false
     private var pendingJumpTimestampNanos: Long = 0L
 
     data class InputFrame(
@@ -69,10 +66,9 @@ class InputController {
         var backflipHeld: Boolean = false,
         var frontflipHeld: Boolean = false,
         var glideHeld: Boolean = false,
-        var boostTriggered: Boolean = false
+        var boostTriggered: Boolean = false,
+        var slideTriggered: Boolean = false
     )
-
-    // --- UI Thread (Non-blocking, lock-free SPSC producer) ---
 
     fun onTouchDown(pointerId: Int, x: Float, y: Float, viewWidth: Float, timestampNanos: Long = System.nanoTime()) {
         enqueue(EventType.DOWN, pointerId, x, y, viewWidth, timestampNanos)
@@ -94,13 +90,14 @@ class InputController {
         enqueue(EventType.JUMP_TAP, -1, 0f, 0f, 1f, timestampNanos)
     }
 
+    fun requestSlide(timestampNanos: Long = System.nanoTime()) {
+        enqueue(EventType.SLIDE, -1, 0f, 0f, 1f, timestampNanos)
+    }
+
     fun clearAll() {
         enqueue(EventType.CANCEL, -1, 0f, 0f, 1f, System.nanoTime())
     }
 
-    /**
-     * Immediately drains any queued events and clears local input state on the simulation thread.
-     */
     fun resetImmediateOnSimThread() {
         drainQueue()
         resetAllLocalState()
@@ -114,7 +111,8 @@ class InputController {
         jumpHeld: Boolean,
         backflipHeld: Boolean = false,
         glideHeld: Boolean = false,
-        boost: Boolean = false
+        boost: Boolean = false,
+        slideTriggered: Boolean = false
     ) {
         drainQueue()
         if (jumpPressed) {
@@ -125,6 +123,7 @@ class InputController {
         backflipHeldState = backflipHeld
         glideHeldState = glideHeld
         if (boost) pendingBoost = true
+        if (slideTriggered) pendingSlide = true
     }
 
     private fun enqueue(
@@ -138,7 +137,6 @@ class InputController {
         val w = writeIdx.get()
         val r = readIdx.get()
         val pending = w - r
-        // Reserve headroom for critical DOWN/UP/CANCEL events; skip redundant MOVE bursts if filling up
         if (type == EventType.MOVE && pending >= queueCapacity - 16) return
         if (pending >= queueCapacity - 1) return
 
@@ -149,11 +147,8 @@ class InputController {
         slot.viewWidth = viewWidth
         slot.timestampNanos = timestampNanos
         slot.type = type
-        // Volatile publish ensures all slot writes are visible before writeIdx increments
         writeIdx.set(w + 1)
     }
-
-    // --- Simulation Thread (Single consumer) ---
 
     fun consumeFrame(out: InputFrame, nowNanos: Long = System.nanoTime()) {
         drainQueue()
@@ -169,10 +164,11 @@ class InputController {
         out.frontflipHeld = frontflipHeldState
         out.glideHeld = glideHeldState
         out.boostTriggered = pendingBoost
+        out.slideTriggered = pendingSlide
 
-        // Edge-triggered flags clear after being handed to simulation
         pendingJumpPress = false
         pendingBoost = false
+        pendingSlide = false
     }
 
     private fun drainQueue() {
@@ -194,6 +190,7 @@ class InputController {
             EventType.UP -> handleUp(ev.pointerId)
             EventType.CANCEL -> resetAllLocalState()
             EventType.BOOST -> pendingBoost = true
+            EventType.SLIDE -> pendingSlide = true
             EventType.JUMP_TAP -> {
                 pendingJumpPress = true
                 pendingJumpTimestampNanos = ev.timestampNanos
@@ -252,9 +249,13 @@ class InputController {
         if (pointerId == activeJumpPointerId || pointerId == activeTrickPointerId) {
             val dx = x - pointerDownX
             val dy = y - pointerDownY
-            val swipeThreshold = viewWidth * 0.085f
+            val swipeThreshold = viewWidth * 0.075f
             if (dx > swipeThreshold && dx > abs(dy) * 1.35f) {
                 pendingBoost = true
+                swipeConsumed = true
+            } else if (dy > swipeThreshold * 0.85f && dy > abs(dx) * 1.25f) {
+                // Swipe down triggers a crisp low slide to clear hanging vines, low branches, and stone arches
+                pendingSlide = true
                 swipeConsumed = true
             }
         }
@@ -292,5 +293,6 @@ class InputController {
         glideHeldState = false
         pendingJumpPress = false
         pendingBoost = false
+        pendingSlide = false
     }
 }
