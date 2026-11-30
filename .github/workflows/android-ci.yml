@@ -17,12 +17,12 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-sign-and-publish:
-    name: Test, Build & Publish Signed APK
-    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    name: Test, Build & Publish Signed Release APK
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -31,6 +31,28 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Extract App Version Metadata
+        id: version
+        run: |
+          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          VERSION_CODE="$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' app/build.gradle.kts | head -n 1)"
+          VERSION_NAME="${VERSION_NAME:-0.0.0}"
+          VERSION_CODE="${VERSION_CODE:-1}"
+
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            RELEASE_TAG="${{ github.ref_name }}"
+          else
+            RELEASE_TAG="v${VERSION_NAME}"
+          fi
+
+          echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=${VERSION_CODE}" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=${RELEASE_TAG}" >> "$GITHUB_ENV"
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
+          echo "Detected versionName=${VERSION_NAME}, versionCode=${VERSION_CODE}, releaseTag=${RELEASE_TAG}"
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -114,7 +136,7 @@ jobs:
       - name: Build Signed Release APK, Release AAB & Debug APK
         run: gradle :app:assembleRelease :app:bundleRelease :app:assembleDebug --stacktrace
 
-      - name: Verify Signed Release APK and Copy to Root apk/ Folder
+      - name: Verify Signed Release APK and Prepare Release Assets
         run: |
           RELEASE_APK="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' | head -n 1)"
           if [ -z "$RELEASE_APK" ]; then
@@ -128,22 +150,61 @@ jobs:
           echo "Verifying APK signature with $APKSIGNER on $RELEASE_APK"
           "$APKSIGNER" verify --print-certs "$RELEASE_APK"
 
-          mkdir -p apk
-          cp "$RELEASE_APK" app/build/outputs/apk/release/tepantor-signed-release.apk
+          mkdir -p apk release-assets
           cp "$RELEASE_APK" apk/tepantor-signed-release.apk
+          cp "$RELEASE_APK" release-assets/tepantor-signed-release.apk
+          cp "$RELEASE_APK" "release-assets/tepantor-v${VERSION_NAME}-signed-release.apk"
+
+          RELEASE_AAB="$(find app/build/outputs/bundle/release -maxdepth 1 -type f -name '*.aab' | head -n 1)"
+          if [ -n "$RELEASE_AAB" ]; then
+            cp "$RELEASE_AAB" "release-assets/tepantor-v${VERSION_NAME}-release.aab"
+          fi
 
           APK_SIZE="$(du -h apk/tepantor-signed-release.apk | cut -f1)"
+          APK_BYTES="$(wc -c < apk/tepantor-signed-release.apk)"
           APK_SHA256="$(sha256sum apk/tepantor-signed-release.apk | awk '{print $1}')"
           echo "APK_SIZE=$APK_SIZE" >> "$GITHUB_ENV"
+          echo "APK_BYTES=$APK_BYTES" >> "$GITHUB_ENV"
           echo "APK_SHA256=$APK_SHA256" >> "$GITHUB_ENV"
-          ls -lh apk/tepantor-signed-release.apk
+          ls -lh release-assets/
 
       - name: Clean up temporary release keystore
         if: always()
         run: rm -f "${{ github.workspace }}/my-upload-key.jks"
 
+      - name: Publish Signed APK & AAB to GitHub Release Automatically
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          name: TEPANTORER MATH v${{ env.VERSION_NAME }} (Build ${{ env.VERSION_CODE }})
+          body: |
+            Automated signed Android release for **TEPANTORER MATH (তেপান্তরের মাঠ)** `v${{ env.VERSION_NAME }}` (`versionCode = ${{ env.VERSION_CODE }}`).
+
+            ### Direct Downloads
+            - **Signed APK (always-latest filename):** `tepantor-signed-release.apk`
+            - **Signed APK (versioned filename):** `tepantor-v${{ env.VERSION_NAME }}-signed-release.apk`
+            - **Android App Bundle (Play Store):** `tepantor-v${{ env.VERSION_NAME }}-release.aab`
+
+            ### Build Verification
+            - **Size:** `${{ env.APK_SIZE }}` (`${{ env.APK_BYTES }}` bytes)
+            - **SHA-256:** `${{ env.APK_SHA256 }}`
+            - **Signing:** ${{ env.SIGNING_TYPE }} (`apksigner verify` passed)
+            - **Automated Tests:** `:app:testDebugUnitTest` passed
+          generate_release_notes: true
+          make_latest: true
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/tepantor-signed-release.apk
+            release-assets/tepantor-v${{ env.VERSION_NAME }}-signed-release.apk
+            release-assets/tepantor-v${{ env.VERSION_NAME }}-release.aab
+
       - name: Push Signed APK to Root apk/ Folder on GitHub
         if: github.event_name != 'pull_request' && github.ref_type == 'branch'
+        continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -152,7 +213,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to apk/tepantor-signed-release.apk; skipping commit."
           else
-            git commit -m "chore: publish signed release APK [skip ci]"
+            git commit -m "chore: publish signed release APK v${VERSION_NAME} [skip ci]"
             git pull --rebase origin "${{ github.ref_name }}"
             git push origin "HEAD:${{ github.ref_name }}"
           fi
@@ -170,14 +231,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tepantor-signed-release-apk
-          path: apk/tepantor-signed-release.apk
+          path: release-assets/tepantor-signed-release.apk
           retention-days: 30
 
       - name: Upload Signed Release AAB Artifact
         uses: actions/upload-artifact@v4
         with:
           name: tepantor-signed-release-aab
-          path: app/build/outputs/bundle/release/*.aab
+          path: release-assets/*.aab
           retention-days: 30
 
       - name: Upload Debug APK Artifact
@@ -187,42 +248,31 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 30
 
-      - name: Publish Signed APK to GitHub Release (Latest / Tag)
-        if: github.event_name != 'pull_request'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
-          name: ${{ github.ref_type == 'tag' && format('TEPANTORER MATH {0}', github.ref_name) || 'TEPANTORER MATH — Latest Signed Build' }}
-          generate_release_notes: true
-          make_latest: true
-          files: |
-            apk/tepantor-signed-release.apk
-            app/build/outputs/bundle/release/*.aab
-
       - name: Print Signed APK Download Links
         if: success()
         run: |
-          RELEASE_TAG="${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}"
+          LATEST_APK_URL="https://github.com/${{ github.repository }}/releases/latest/download/tepantor-signed-release.apk"
           RELEASE_DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/${RELEASE_TAG}/tepantor-signed-release.apk"
+          VERSIONED_DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/${RELEASE_TAG}/tepantor-v${VERSION_NAME}-signed-release.apk"
           RAW_APK_URL="https://github.com/${{ github.repository }}/raw/${{ github.ref_name }}/apk/tepantor-signed-release.apk"
-          APK_FOLDER_URL="https://github.com/${{ github.repository }}/tree/${{ github.ref_name }}/apk"
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
           {
-            echo "## Signed APK Ready for Download"
+            echo "## Signed APK Published to GitHub Release (${RELEASE_TAG})"
             echo ""
             if [ "${{ github.event_name }}" != "pull_request" ]; then
-              echo "- **Direct Download (GitHub Release):** [tepantor-signed-release.apk](${RELEASE_DOWNLOAD_URL})"
+              echo "- **Always-Latest Direct APK:** [tepantor-signed-release.apk](${LATEST_APK_URL})"
+              echo "- **Release Direct APK (${RELEASE_TAG}):** [tepantor-v${VERSION_NAME}-signed-release.apk](${VERSIONED_DOWNLOAD_URL})"
               if [ "${{ github.ref_type }}" = "branch" ]; then
-                echo "- **Direct Download (Repo \`apk/\` Folder):** [apk/tepantor-signed-release.apk](${RAW_APK_URL})"
-                echo "- **Browse \`apk/\` Folder:** [${APK_FOLDER_URL}](${APK_FOLDER_URL})"
+                echo "- **Repo \`apk/\` Direct APK:** [apk/tepantor-signed-release.apk](${RAW_APK_URL})"
               fi
             fi
             echo "- **Workflow Artifacts:** [Download from Actions Run #${{ github.run_number }}](${RUN_URL})"
             echo ""
             echo "| Property | Value |"
             echo "| --- | --- |"
-            echo "| File | \`apk/tepantor-signed-release.apk\` |"
+            echo "| Release Tag | \`${RELEASE_TAG}\` |"
+            echo "| Version | \`v${VERSION_NAME}\` (\`versionCode = ${VERSION_CODE}\`) |"
             echo "| Size | \`${APK_SIZE}\` |"
             echo "| Signing | ${SIGNING_TYPE} |"
             echo "| Verified | \`apksigner verify\` passed |"
@@ -230,8 +280,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           echo "============================================================"
-          echo "SIGNED APK DOWNLOAD LINKS:"
+          echo "SIGNED APK PUBLISHED TO GITHUB RELEASE (${RELEASE_TAG}):"
+          echo "  Always-Latest Download  : ${LATEST_APK_URL}"
           echo "  Release Direct Download : ${RELEASE_DOWNLOAD_URL}"
-          echo "  Repo apk/ Raw Download  : ${RAW_APK_URL}"
+          echo "  Versioned APK Download  : ${VERSIONED_DOWNLOAD_URL}"
           echo "  Workflow Artifacts      : ${RUN_URL}"
           echo "============================================================"

@@ -21,3 +21,7 @@ debug.keystore
 !apk/
 !apk/*.apk
 
+# Ignore temporary CI release staging directory
+release-assets/
+
+
